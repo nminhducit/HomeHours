@@ -6,8 +6,7 @@
 <title>HomeHours — free, transparent parental controls for Windows</title>
 <meta name="description" content="Free, open-source screen-time limits and web filtering for a child's Windows PC — managed from Telegram. Self-hosted on your own Cloudflare account. Records app names and page titles, never keystrokes, screenshots or messages.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:title" content="HomeHours — transparent parental controls for Windows">
 <meta property="og:description" content="Free, open-source, self-hosted screen-time limits and web filtering, run from Telegram. Your family's data stays in your own Cloudflare.">
@@ -17,171 +16,149 @@
 <script>document.documentElement.lang = localStorage.getItem('hh-lang') || ((navigator.language||'').toLowerCase().startsWith('vi') ? 'vi' : 'en');</script>
 <style>
 :root{
-  color-scheme: light dark;
-  --bg:#f2f2f7; --card:#fff; --nested:#f2f2f7; --ink:#1c1c1e; --quiet:#8a8a8e; --faint:#c7c7cc; --line:#e4e4ea;
-  --fill:rgba(120,120,128,.12); --fill-strong:rgba(120,120,128,.2);
-  --accent:#007aff; --accent2:#0a84ff; --deep:#0040a0; --on-accent:#fff; --accent-soft:rgba(0,122,255,.1);
-  --study:#007aff; --play:#ff9500; --orange:#f47230; --green:#34c759;
-  --radius:18px; --shadow:0 1px 2px rgba(0,0,0,.04), 0 8px 24px -12px rgba(0,0,0,.14);
-  --maxw:1080px;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#000; --card:#1c1c1e; --nested:#2c2c2e; --ink:#fff; --quiet:#98989f; --faint:#5a5a5e; --line:#2c2c2e;
-    --fill:rgba(120,120,128,.24); --fill-strong:rgba(120,120,128,.36);
-    --accent:#0a84ff; --accent-soft:rgba(10,132,255,.18); --study:#0a84ff; --play:#ff9f0a;
-    --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 32px -14px rgba(0,0,0,.7);
-  }
+  --ink:#1d1d1f; --sub:#6e6e73; --bg:#fff; --bg2:#f5f5f7; --line:#d2d2d7;
+  --blue:#0071e3; --blue-h:#0077ed; --link:#0066cc; --green:#1db954;
+  --maxw:1120px; --text:980px;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;color-scheme:light}
 body{margin:0;background:var(--bg);color:var(--ink);
-  font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
-  letter-spacing:-.01em;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
-h1,h2,h3,p{margin:0}
-a{color:var(--accent);text-decoration:none}
-.wrap{max-width:var(--maxw);margin-inline:auto;padding-inline:24px}
-.muted{color:var(--quiet)}
+  font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",system-ui,sans-serif;
+  letter-spacing:-.012em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0;font-weight:600}
+p{font-weight:400}
+a{color:var(--link);text-decoration:none}
+img{max-width:100%;display:block}
+.wrap{max-width:var(--maxw);margin-inline:auto;padding-inline:22px}
+.narrow{max-width:var(--text)}
 .en,.vi{display:none}
 html[lang=en] .en{display:revert}
 html[lang=vi] .vi{display:revert}
 
-/* Header */
-header{position:sticky;top:0;z-index:20;backdrop-filter:saturate(180%) blur(20px);
-  background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
-.nav{display:flex;align-items:center;gap:18px;height:60px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;font-size:19px;color:var(--ink)}
-.brand svg{width:30px;height:30px;border-radius:8px;flex:none}
-.nav .links{display:flex;gap:22px;margin-left:12px}
-.nav .links a{color:var(--ink);font-size:15px;font-weight:500;opacity:.75}
-.nav .links a:hover{opacity:1}
-.nav .right{margin-left:auto;display:flex;align-items:center;gap:10px}
-.seg{display:inline-flex;background:var(--fill);border-radius:9px;padding:2px}
-.seg button{font:inherit;font-size:13px;font-weight:600;border:0;background:transparent;color:var(--quiet);
-  padding:5px 10px;border-radius:7px;cursor:pointer;min-width:34px}
-.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 0 0 .5px rgba(0,0,0,.05),0 2px 6px rgba(0,0,0,.12)}
+/* Nav — Apple-style translucent */
+header{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.72);backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:1px solid rgba(0,0,0,.09)}
+.nav{display:flex;align-items:center;gap:26px;height:50px;max-width:var(--maxw);margin-inline:auto;padding-inline:22px}
+.brand{display:flex;align-items:center;gap:9px;color:var(--ink);font-size:18px;font-weight:600;letter-spacing:-.02em}
+.brand svg{width:23px;height:23px;border-radius:6px}
+.nav .links{display:flex;gap:26px;margin-left:6px}
+.nav .links a{color:var(--ink);opacity:.82;font-size:14.5px;font-weight:400}
+.nav .links a:hover{opacity:1;color:var(--link)}
+.nav .right{margin-left:auto;display:flex;align-items:center;gap:16px}
+.nav .right .gh{color:var(--ink);opacity:.82;font-size:14.5px;display:inline-flex;align-items:center;gap:6px}
+.nav .right .gh:hover{opacity:1}
+.seg{display:inline-flex;background:rgba(0,0,0,.05);border-radius:980px;padding:2px}
+.seg button{font:inherit;font-size:12.5px;font-weight:500;border:0;background:transparent;color:var(--sub);
+  padding:4px 11px;border-radius:980px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 
 /* Buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:600;
-  border:0;border-radius:13px;padding:13px 22px;cursor:pointer;background:var(--fill);color:var(--accent);
-  transition:transform .12s ease,opacity .12s,background .15s;white-space:nowrap}
-.btn:hover{background:var(--fill-strong)}
-.btn:active{transform:scale(.97)}
-.btn.main{background:var(--accent);color:var(--on-accent);box-shadow:0 6px 18px -6px color-mix(in srgb,var(--accent) 70%,transparent)}
-.btn.main:hover{background:var(--accent);opacity:.92}
-.btn.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink)}
-.btn.ghost:hover{background:var(--fill)}
-.btn.sm{padding:9px 15px;border-radius:11px;font-size:14px}
-:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px;border-radius:4px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--blue);color:#fff;border-radius:980px;
+  padding:12px 23px;font-size:17px;font-weight:400;border:0;cursor:pointer;transition:background .2s}
+.pill:hover{background:var(--blue-h)}
+.tlink{color:var(--link);font-size:17px;display:inline-flex;align-items:center;gap:3px}
+.tlink:hover{text-decoration:underline}
+.tlink .chev{font-size:19px;line-height:1}
+:focus-visible{outline:3px solid #0071e3;outline-offset:3px;border-radius:6px}
 
 /* Hero */
-.hero{position:relative;overflow:hidden;padding:clamp(48px,8vw,104px) 0 72px}
-.hero::before{content:"";position:absolute;inset:-30% 30% auto -10%;height:520px;z-index:-1;
-  background:radial-gradient(60% 60% at 30% 20%,color-mix(in srgb,var(--accent2) 26%,transparent),transparent 70%);filter:blur(10px)}
-.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--accent);
-  background:var(--accent-soft);padding:6px 13px;border-radius:999px;margin-bottom:22px}
-.eyebrow b{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 22%,transparent)}
-h1{font-size:clamp(38px,6vw,62px);line-height:1.04;font-weight:800;letter-spacing:-.03em}
-.lede{font-size:clamp(18px,2.4vw,21px);line-height:1.5;color:var(--quiet);margin-top:20px;max-width:30ch}
-.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
-.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px}
-.chip{font-size:13px;font-weight:600;color:var(--quiet);background:var(--card);border:1px solid var(--line);
-  padding:6px 12px;border-radius:999px;box-shadow:var(--shadow)}
-.chip.free{color:var(--green)}
-
-/* Device frame */
-.frame{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
-  padding:10px;transform:rotate(.6deg)}
-.frame .bar{display:flex;gap:6px;padding:7px 9px 10px}
-.frame .bar i{width:10px;height:10px;border-radius:50%;background:var(--faint)}
-.frame img{display:block;width:100%;border-radius:12px;border:1px solid var(--line)}
+.hero{text-align:center;padding:72px 0 10px;position:relative;overflow:hidden}
+.hero .kick{color:var(--blue);font-size:clamp(17px,2vw,21px);font-weight:600;letter-spacing:0}
+h1{font-size:clamp(42px,7.5vw,84px);line-height:1.04;letter-spacing:-.018em;margin-top:6px}
+.lede{font-size:clamp(19px,2.7vw,28px);line-height:1.32;color:var(--sub);margin:18px auto 0;max-width:24ch;font-weight:400}
+.hero .cta{display:flex;gap:30px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:28px}
+.hero-shot{margin:52px auto 0;position:relative;width:min(600px,94%)}
+.hero-shot::before{content:"";position:absolute;inset:-12% -18% 8%;z-index:-1;border-radius:50%;
+  background:radial-gradient(55% 55% at 50% 42%,rgba(0,113,227,.16),transparent 72%);filter:blur(6px)}
+.hero-shot img{width:100%;border-radius:20px;box-shadow:0 2px 6px rgba(0,0,0,.06),0 34px 60px -24px rgba(0,0,0,.3)}
+.badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:34px;color:var(--sub);font-size:14px}
+.badges span{display:inline-flex;align-items:center;gap:6px}
+.badges b{color:var(--ink);font-weight:500}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
 
 /* Sections */
-section{padding:clamp(56px,8vw,92px) 0}
-.sec-head{max-width:36ch;margin:0 auto clamp(36px,5vw,56px);text-align:center}
-.sec-head .kicker{font-size:14px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--accent)}
-.sec-head h2{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.025em;margin-top:10px;line-height:1.1}
-.sec-head p{color:var(--quiet);margin-top:14px;font-size:18px}
+section{padding:clamp(72px,10vw,118px) 0}
+.sec2{background:var(--bg2)}
+.intro{text-align:center;max-width:720px;margin:0 auto clamp(44px,6vw,64px)}
+.intro .kick{color:var(--blue);font-size:19px;font-weight:600}
+h2{font-size:clamp(32px,5.2vw,56px);line-height:1.07;letter-spacing:-.015em;margin-top:8px}
+.intro p{font-size:clamp(18px,2.2vw,21px);color:var(--sub);margin-top:16px;line-height:1.4}
+.dark .intro .kick{color:#2997ff}
 
-/* Feature grid */
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.feat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;
-  box-shadow:var(--shadow);transition:transform .15s ease,box-shadow .15s ease}
-.feat:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(0,0,0,.05),0 18px 40px -16px rgba(0,0,0,.22)}
-.feat .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;margin-bottom:16px;
-  background:var(--accent-soft);color:var(--accent)}
-.feat.warm .ic{background:color-mix(in srgb,var(--orange) 14%,transparent);color:var(--orange)}
-.feat h3{font-size:18px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
-.feat p{color:var(--quiet);margin-top:8px;font-size:15.5px;line-height:1.5}
-.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* Bento */
+.bento{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:var(--maxw);margin-inline:auto}
+.tile{background:var(--bg2);border-radius:26px;padding:38px 34px}
+section.sec2 .tile{background:#fff}
+.tile .ic{color:var(--blue);margin-bottom:20px}
+.tile .ic svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile h3{font-size:23px;letter-spacing:-.01em;line-height:1.2}
+.tile p{color:var(--sub);font-size:16.5px;margin-top:9px;line-height:1.45}
+.tile.wide{grid-column:span 2}
+.tile.wide h3{font-size:26px}
 
-/* How it works */
-.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:16px;align-items:stretch}
-.node{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px 22px;text-align:center;box-shadow:var(--shadow)}
-.node .ic{width:54px;height:54px;border-radius:16px;margin:0 auto 14px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
-.node .ic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.node h3{font-size:17px;font-weight:700;color:var(--ink)}
-.node p{color:var(--quiet);font-size:14.5px;margin-top:6px;line-height:1.45}
-.arrow{display:grid;place-items:center;color:var(--faint)}
-.arrow svg{width:26px;height:26px}
+/* How */
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;max-width:960px;margin-inline:auto;text-align:center}
+.how .ic{width:60px;height:60px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;
+  background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);color:var(--blue)}
+.how .ic svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.how h3{font-size:21px;letter-spacing:-.01em}
+.how p{color:var(--sub);font-size:16.5px;margin-top:8px;line-height:1.45;max-width:30ch;margin-inline:auto}
 
-/* Screenshots */
-.shots{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
-.shot{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
-.shot img{display:block;width:100%;border-bottom:1px solid var(--line)}
-.shot .cap{padding:16px 20px;font-size:15px;font-weight:600;color:var(--ink)}
-.shot .cap span{display:block;font-weight:400;color:var(--quiet);font-size:14px;margin-top:3px}
+/* Gallery */
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:26px;max-width:var(--maxw);margin-inline:auto}
+figure{margin:0}
+.gallery img{width:100%;border-radius:18px;box-shadow:0 2px 6px rgba(0,0,0,.05),0 26px 50px -26px rgba(0,0,0,.28)}
+figcaption{text-align:center;margin-top:18px;font-size:16px;color:var(--ink);font-weight:500}
+figcaption span{display:block;color:var(--sub);font-weight:400;font-size:15px;margin-top:3px}
 
-/* Privacy */
-.trust{max-width:860px;margin-inline:auto}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
-.panel h3{font-size:16px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:9px;margin-bottom:14px}
-.panel ul{list-style:none;margin:0;padding:0;display:grid;gap:11px}
-.panel li{display:flex;gap:11px;font-size:15.5px;color:var(--ink);line-height:1.4}
-.panel li svg{width:20px;height:20px;flex:none;margin-top:1px}
-.tick{stroke:var(--green)}.cross{stroke:var(--quiet)}
-.dot-g{color:var(--green)}.dot-r{color:var(--quiet)}
-.note{text-align:center;color:var(--quiet);margin-top:24px;font-size:16px;max-width:62ch;margin-inline:auto;line-height:1.55}
+/* Privacy — black */
+.dark{background:#000;color:#f5f5f7}
+.dark h2{color:#f5f5f7}
+.dark .intro p{color:#a1a1a6}
+.plist{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,6vw,80px);max-width:760px;margin:0 auto}
+.plist h3{font-size:15px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:#a1a1a6;margin-bottom:18px}
+.plist ul{list-style:none;margin:0;padding:0;display:grid;gap:15px}
+.plist li{display:flex;gap:13px;font-size:18px;color:#f5f5f7;line-height:1.35}
+.plist li svg{width:22px;height:22px;flex:none;margin-top:1px;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.yes{stroke:#2fd15c}.no{stroke:#86868b}
+.pnote{text-align:center;color:#a1a1a6;max-width:60ch;margin:48px auto 0;font-size:17px;line-height:1.5}
+.pnote b{color:#f5f5f7;font-weight:600}
 
 /* Deploy */
-.deploy{max-width:820px;margin-inline:auto}
-.steps{display:grid;gap:14px;counter-reset:s}
-.step{display:flex;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow);align-items:flex-start}
-.step::before{counter-increment:s;content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;
-  background:var(--accent);color:var(--on-accent);font-weight:700;font-size:15px;display:grid;place-items:center}
-.step h3{font-size:16.5px;font-weight:700;color:var(--ink)}
-.step p{color:var(--quiet);font-size:15px;margin-top:3px}
-pre{margin:14px 0 0;background:#0b0b0f;color:#e6e6ea;border-radius:14px;padding:18px 20px;overflow:auto;
-  font:14px/1.7 ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace;letter-spacing:0;border:1px solid #23232a}
-pre .c{color:#7d8187}
-.deploy .cta{justify-content:center;margin-top:30px}
+.steps{max-width:720px;margin:0 auto;display:grid;gap:18px}
+.step{display:flex;gap:18px;align-items:flex-start;text-align:left}
+.step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-size:15px;font-weight:600;display:grid;place-items:center;margin-top:1px}
+.step h3{font-size:19px;letter-spacing:-.01em}
+.step p{color:var(--sub);font-size:16.5px;margin-top:3px;line-height:1.45}
+pre{margin:16px 0 0;background:#1d1d1f;color:#f5f5f7;border-radius:16px;padding:20px 22px;overflow:auto;
+  font:14px/1.75 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:0}
+pre .c{color:#86868b}
+.center-cta{text-align:center;margin-top:48px}
 
 /* Footer */
-footer{border-top:1px solid var(--line);padding:44px 0 56px;margin-top:40px}
-.foot{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
-.foot .brand{font-size:16px}
-.foot .flinks{display:flex;gap:20px;flex-wrap:wrap}
-.foot a{color:var(--quiet);font-size:14.5px}.foot a:hover{color:var(--ink)}
-.copy{color:var(--faint);font-size:13.5px;margin-top:18px}
+footer{background:var(--bg2);color:var(--sub);font-size:13px;line-height:1.5;padding:40px 0}
+.footrow{max-width:var(--maxw);margin-inline:auto;padding-inline:22px;display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;
+  border-top:1px solid var(--line);padding-top:22px;margin-top:0}
+.footrow a{color:var(--sub)}.footrow a:hover{color:var(--ink);text-decoration:underline}
+.footrow .sp{margin-left:auto}
 
-@media (max-width:860px){
-  .nav .links{display:none}
-  .hero-grid{grid-template-columns:1fr;gap:40px}
-  .frame{transform:none;max-width:420px;margin-inline:auto}
-  .grid{grid-template-columns:1fr 1fr}
-  .flow{grid-template-columns:1fr;gap:10px}
-  .arrow{transform:rotate(90deg);padding:2px 0}
-  .shots,.cols{grid-template-columns:1fr}
+@media (max-width:900px){
+  .bento{grid-template-columns:1fr 1fr}.tile.wide{grid-column:span 2}
+  .how{grid-template-columns:1fr;gap:40px;max-width:360px}
+  .gallery{grid-template-columns:1fr;gap:20px}
 }
-@media (max-width:560px){ .grid{grid-template-columns:1fr} .lede{max-width:none} }
+@media (max-width:680px){
+  .nav .links{display:none}
+  .bento{grid-template-columns:1fr}.tile.wide{grid-column:span 1}
+  .plist{grid-template-columns:1fr;gap:34px;max-width:320px}
+  .lede{max-width:none}
+}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="wrap nav">
+  <div class="nav">
     <a class="brand" href="#top" aria-label="HomeHours">
       <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#1b64be"/><path d="M13 31 32 14l19 17v17a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4z" fill="#fff"/><path d="M32 27v10l7 4" fill="none" stroke="#f47230" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       HomeHours
@@ -197,8 +174,8 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;margin-top:40px}
         <button type="button" data-lang="en" aria-pressed="true">EN</button>
         <button type="button" data-lang="vi" aria-pressed="false">VI</button>
       </div>
-      <a class="btn ghost sm" href="https://github.com/nminhducit/HomeHours" target="_blank" rel="noopener">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48l-.01-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.36 1.09 2.94.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85l-.01 2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+      <a class="gh" href="https://github.com/nminhducit/HomeHours" target="_blank" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48l-.01-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.36 1.09 2.94.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85l-.01 2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
         GitHub
       </a>
     </div>
@@ -209,73 +186,59 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;margin-top:40px}
 
   <!-- Hero -->
   <section class="hero">
-    <div class="wrap hero-grid">
-      <div>
-        <span class="eyebrow"><b></b><span class="en">Free &amp; open source · Self-hosted</span><span class="vi">Miễn phí &amp; mã nguồn mở · Tự lưu trữ</span></span>
-        <h1>
-          <span class="en">Parental controls,<br>done transparently.</span>
-          <span class="vi">Quản lý máy của con,<br>một cách minh bạch.</span>
-        </h1>
-        <p class="lede">
-          <span class="en">Free screen-time limits and web filtering for a child's Windows PC — run from Telegram. Your family's data stays in your own Cloudflare. No tracking, no backdoor.</span>
-          <span class="vi">Giới hạn giờ chơi và lọc web cho máy Windows của con — điều khiển qua Telegram. Dữ liệu nằm trên Cloudflare của chính bạn. Không theo dõi, không cửa hậu.</span>
-        </p>
-        <div class="cta">
-          <a class="btn main" href="#deploy"><span class="en">Deploy your own</span><span class="vi">Tự dựng ngay</span> →</a>
-          <a class="btn ghost" href="https://github.com/nminhducit/HomeHours" target="_blank" rel="noopener"><span class="en">View the code</span><span class="vi">Xem mã nguồn</span></a>
-        </div>
-        <div class="badges">
-          <span class="chip free">0đ · <span class="en">Free</span><span class="vi">Miễn phí</span></span>
-          <span class="chip">AGPL-3.0</span>
-          <span class="chip">Windows 10 / 11</span>
-          <span class="chip">Cloudflare + Telegram</span>
-        </div>
+    <div class="wrap">
+      <p class="kick"><span class="en">Free &amp; open source. Self-hosted.</span><span class="vi">Miễn phí &amp; mã nguồn mở. Tự lưu trữ.</span></p>
+      <h1><span class="en">Screen time,<br>done right.</span><span class="vi">Giờ dùng máy,<br>đúng cách.</span></h1>
+      <p class="lede"><span class="en">Firm limits and web filtering for your child's PC — with real privacy. Run it from Telegram.</span><span class="vi">Giới hạn chặt chẽ và lọc web cho máy của con — mà vẫn tôn trọng riêng tư. Điều khiển qua Telegram.</span></p>
+      <div class="cta">
+        <a class="pill" href="#deploy"><span class="en">Deploy your own</span><span class="vi">Tự dựng ngay</span></a>
+        <a class="tlink" href="https://github.com/nminhducit/HomeHours" target="_blank" rel="noopener"><span class="en">View the code</span><span class="vi">Xem mã nguồn</span> <span class="chev">›</span></a>
       </div>
-      <div class="frame">
-        <div class="bar"><i></i><i></i><i></i></div>
-        <img src="images/report.jpg" width="905" height="867" alt="HomeHours report screen showing a weekly study and play breakdown">
+      <div class="hero-shot">
+        <img src="images/report.jpg" width="906" height="550" alt="HomeHours report screen showing a weekly study and play breakdown">
+      </div>
+      <div class="badges">
+        <span><i class="dot"></i><b>0đ</b> · <span class="en">Free</span><span class="vi">Miễn phí</span></span>
+        <span>·</span><span>AGPL-3.0</span>
+        <span>·</span><span>Windows 10 / 11</span>
+        <span>·</span><span>Cloudflare + Telegram</span>
       </div>
     </div>
   </section>
 
-  <!-- Features -->
-  <section id="features">
+  <!-- Features / bento -->
+  <section id="features" class="sec2">
     <div class="wrap">
-      <div class="sec-head">
-        <div class="kicker"><span class="en">Why HomeHours</span><span class="vi">Vì sao HomeHours</span></div>
-        <h2><span class="en">Firm limits. No creepy surveillance.</span><span class="vi">Giới hạn rõ ràng. Không giám sát lén lút.</span></h2>
+      <div class="intro">
+        <p class="kick"><span class="en">Why HomeHours</span><span class="vi">Vì sao HomeHours</span></p>
+        <h2><span class="en">Firm limits.<br>Real privacy.</span><span class="vi">Giới hạn chặt chẽ.<br>Riêng tư thật sự.</span></h2>
         <p><span class="en">Everything a parent needs — and nothing a child's privacy doesn't.</span><span class="vi">Đủ thứ bố mẹ cần — và không gì xâm phạm sự riêng tư của con.</span></p>
       </div>
-      <div class="grid">
-        <div class="feat">
+      <div class="bento">
+        <div class="tile wide">
+          <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+          <h3><span class="en">Transparent, never spyware</span><span class="vi">Minh bạch, không gián điệp</span></h3>
+          <p><span class="en">Records app names, web page titles and times. Never keystrokes, screenshots, the webcam or message contents. A child deserves privacy too.</span><span class="vi">Chỉ ghi tên ứng dụng, tiêu đề trang web và thời lượng. Không bao giờ ghi phím gõ, ảnh màn hình, webcam hay nội dung tin nhắn. Con cũng xứng đáng có sự riêng tư.</span></p>
+        </div>
+        <div class="tile">
           <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
           <h3><span class="en">Free forever</span><span class="vi">Miễn phí mãi mãi</span></h3>
-          <p><span class="en">No subscription. Runs entirely on the free tiers of Cloudflare and Telegram.</span><span class="vi">Không phí thuê bao. Chạy hoàn toàn trên gói miễn phí của Cloudflare và Telegram.</span></p>
+          <p><span class="en">Runs on the free tiers of Cloudflare and Telegram. No subscription, no card.</span><span class="vi">Chạy trên gói miễn phí của Cloudflare và Telegram. Không thuê bao, không cần thẻ.</span></p>
         </div>
-        <div class="feat warm">
-          <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
-          <h3><span class="en">Transparent, not spyware</span><span class="vi">Minh bạch, không gián điệp</span></h3>
-          <p><span class="en">Records app names, web page titles and times — never keystrokes, screenshots or message contents.</span><span class="vi">Chỉ ghi tên ứng dụng, tiêu đề trang web và thời lượng — không bao giờ ghi phím gõ, ảnh màn hình hay nội dung tin nhắn.</span></p>
-        </div>
-        <div class="feat">
+        <div class="tile">
           <div class="ic"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4L3 21l1.1-3.3A8.4 8.4 0 1 1 21 11.5z"/></svg></div>
           <h3><span class="en">Run from Telegram</span><span class="vi">Điều khiển qua Telegram</span></h3>
-          <p><span class="en">Lock, unlock, grant time and see what's happening — right from a chat, plus a web page.</span><span class="vi">Khoá, mở, cho thêm giờ, xem con đang làm gì — ngay trong khung chat, kèm một trang web.</span></p>
+          <p><span class="en">Lock, unlock, grant time and see the day — from a chat, plus a web page.</span><span class="vi">Khoá, mở, cho thêm giờ và xem cả ngày — từ khung chat, kèm một trang web.</span></p>
         </div>
-        <div class="feat">
+        <div class="tile">
           <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg></div>
           <h3><span class="en">Schedules &amp; filtering</span><span class="vi">Lịch &amp; bộ lọc</span></h3>
-          <p><span class="en">Study and play windows, a daily cap, blocked sites and apps, and adult-content filtering for the whole PC.</span><span class="vi">Khung giờ học và chơi, giới hạn mỗi ngày, chặn trang và ứng dụng, lọc nội dung người lớn cho cả máy.</span></p>
+          <p><span class="en">Study and play windows, a daily cap, blocked sites and apps, adult-content filtering.</span><span class="vi">Khung giờ học và chơi, giới hạn mỗi ngày, chặn trang và ứng dụng, lọc nội dung người lớn.</span></p>
         </div>
-        <div class="feat warm">
+        <div class="tile">
           <div class="ic"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3M17 6l2.5 2.5M14.5 8.5 17 11"/></svg></div>
           <h3><span class="en">The parent holds the key</span><span class="vi">Bố mẹ giữ chìa khoá</span></h3>
-          <p><span class="en">Tamper-resistant against the child, yet the parent can always remove it with a key. Nothing is hidden.</span><span class="vi">Chống can thiệp từ phía con, nhưng bố mẹ luôn gỡ được bằng mã. Không giấu giếm gì.</span></p>
-        </div>
-        <div class="feat">
-          <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h9M8.5 3v2M11 5c0 5-3.5 9-7 10M6 9c0 3 2.5 5.5 6 6.5"/><path d="M13 20l4-9 4 9M14.5 17h5"/></svg></div>
-          <h3><span class="en">Vietnamese &amp; English</span><span class="vi">Tiếng Việt &amp; tiếng Anh</span></h3>
-          <p><span class="en">The whole interface — bot, web page and lock screen — switches language, chosen at setup.</span><span class="vi">Toàn bộ giao diện — bot, trang web và màn khoá — đổi ngôn ngữ, chọn lúc cài đặt.</span></p>
+          <p><span class="en">Tamper-resistant against the child, yet always removable by the parent. Nothing hidden.</span><span class="vi">Chống can thiệp từ phía con, nhưng bố mẹ luôn gỡ được. Không giấu giếm gì.</span></p>
         </div>
       </div>
     </div>
@@ -284,99 +247,98 @@ footer{border-top:1px solid var(--line);padding:44px 0 56px;margin-top:40px}
   <!-- How it works -->
   <section id="how">
     <div class="wrap">
-      <div class="sec-head">
-        <div class="kicker"><span class="en">How it works</span><span class="vi">Cách hoạt động</span></div>
-        <h2><span class="en">Three small pieces, all yours.</span><span class="vi">Ba mảnh nhỏ, đều của bạn.</span></h2>
+      <div class="intro">
+        <p class="kick"><span class="en">How it works</span><span class="vi">Cách hoạt động</span></p>
+        <h2><span class="en">Three small pieces,<br>all yours.</span><span class="vi">Ba mảnh nhỏ,<br>đều của bạn.</span></h2>
         <p><span class="en">No company in the middle. Each family runs its own private copy.</span><span class="vi">Không có công ty nào ở giữa. Mỗi gia đình chạy một bản riêng.</span></p>
       </div>
-      <div class="flow">
-        <div class="node">
+      <div class="how">
+        <div>
           <div class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18.5h4"/></svg></div>
           <h3><span class="en">Parents</span><span class="vi">Bố mẹ</span></h3>
           <p><span class="en">A Telegram bot and a web page to set rules and watch the day.</span><span class="vi">Một bot Telegram và một trang web để đặt luật và theo dõi.</span></p>
         </div>
-        <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></div>
-        <div class="node">
+        <div>
           <div class="ic"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-7.97A6 6 0 0 1 18 9.2 3.5 3.5 0 0 1 17.5 18z"/></svg></div>
           <h3><span class="en">Your Cloudflare</span><span class="vi">Cloudflare của bạn</span></h3>
-          <p><span class="en">A Worker + D1 database on your own free account. Your data, nobody else's.</span><span class="vi">Một Worker + cơ sở dữ liệu D1 trên tài khoản miễn phí của bạn. Dữ liệu của riêng bạn.</span></p>
+          <p><span class="en">A Worker and database on your own free account. Your data, nobody else's.</span><span class="vi">Một Worker và cơ sở dữ liệu trên tài khoản miễn phí của bạn. Dữ liệu của riêng bạn.</span></p>
         </div>
-        <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></div>
-        <div class="node">
+        <div>
           <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
           <h3><span class="en">Child's PC</span><span class="vi">Máy của con</span></h3>
-          <p><span class="en">A tiny Windows agent (~150 KB) that quietly enforces the rules.</span><span class="vi">Một agent Windows nhỏ (~150 KB) lặng lẽ thực thi luật.</span></p>
+          <p><span class="en">A tiny Windows agent that quietly enforces the rules.</span><span class="vi">Một agent Windows nhỏ lặng lẽ thực thi luật.</span></p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Screenshots -->
-  <section id="screens">
+  <!-- Gallery -->
+  <section id="screens" class="sec2">
     <div class="wrap">
-      <div class="sec-head">
-        <div class="kicker"><span class="en">A closer look</span><span class="vi">Nhìn gần hơn</span></div>
-        <h2><span class="en">Clear, calm, and quick.</span><span class="vi">Rõ ràng, gọn gàng, nhanh.</span></h2>
+      <div class="intro">
+        <p class="kick"><span class="en">A closer look</span><span class="vi">Nhìn gần hơn</span></p>
+        <h2><span class="en">Clear. Calm. Quick.</span><span class="vi">Rõ ràng. Nhẹ nhàng. Nhanh.</span></h2>
       </div>
-      <div class="shots">
-        <figure class="shot">
-          <img src="images/schedule.jpg" width="906" height="867" alt="Weekly schedule of study and play windows">
-          <figcaption class="cap"><span class="en">Weekly schedule</span><span class="vi">Lịch hằng tuần</span><span><span class="en">Study and play windows, with a daily play cap.</span><span class="vi">Khung giờ học và chơi, kèm giới hạn chơi mỗi ngày.</span></span></figcaption>
+      <div class="gallery">
+        <figure>
+          <img src="images/schedule.jpg" width="906" height="615" alt="Weekly schedule of study and play windows">
+          <figcaption><span class="en">Weekly schedule</span><span class="vi">Lịch hằng tuần</span><span><span class="en">Study and play windows, with a daily cap.</span><span class="vi">Khung giờ học và chơi, kèm giới hạn mỗi ngày.</span></span></figcaption>
         </figure>
-        <figure class="shot">
-          <img src="images/report.jpg" width="905" height="867" alt="Daily and weekly usage report">
-          <figcaption class="cap"><span class="en">Reports</span><span class="vi">Báo cáo</span><span><span class="en">Daily and weekly usage, by app and web page.</span><span class="vi">Thời lượng ngày và tuần, theo ứng dụng và trang web.</span></span></figcaption>
+        <figure>
+          <img src="images/report.jpg" width="906" height="550" alt="Daily and weekly usage report">
+          <figcaption><span class="en">Reports</span><span class="vi">Báo cáo</span><span><span class="en">Daily and weekly usage, by app and web page.</span><span class="vi">Thời lượng ngày và tuần, theo ứng dụng và trang web.</span></span></figcaption>
         </figure>
       </div>
     </div>
   </section>
 
-  <!-- Privacy -->
-  <section id="privacy">
-    <div class="wrap trust">
-      <div class="sec-head">
-        <div class="kicker"><span class="en">Built on trust</span><span class="vi">Dựa trên niềm tin</span></div>
-        <h2><span class="en">Guidance, not surveillance.</span><span class="vi">Đồng hành, không giám sát.</span></h2>
-        <p><span class="en">A child deserves privacy too. HomeHours is deliberately limited.</span><span class="vi">Con cũng cần sự riêng tư. HomeHours cố tình giới hạn.</span></p>
+  <!-- Privacy — black -->
+  <section id="privacy" class="dark">
+    <div class="wrap">
+      <div class="intro">
+        <p class="kick"><span class="en">Built on trust</span><span class="vi">Dựa trên niềm tin</span></p>
+        <h2><span class="en">Guidance,<br>not surveillance.</span><span class="vi">Đồng hành,<br>không giám sát.</span></h2>
       </div>
-      <div class="cols">
-        <div class="panel">
-          <h3><span class="dot-g">●</span> <span class="en">What it records</span><span class="vi">Những gì được ghi</span></h3>
+      <div class="plist">
+        <div>
+          <h3><span class="en">What it records</span><span class="vi">Những gì được ghi</span></h3>
           <ul>
-            <li><svg class="tick" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg><span class="en">App names and how long they're used</span><span class="vi">Tên ứng dụng và thời lượng dùng</span></li>
-            <li><svg class="tick" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg><span class="en">Web page titles in Chrome &amp; Edge</span><span class="vi">Tiêu đề trang web trên Chrome &amp; Edge</span></li>
-            <li><svg class="tick" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg><span class="en">Kept ~180 days, only in your Cloudflare</span><span class="vi">Giữ ~180 ngày, chỉ trên Cloudflare của bạn</span></li>
+            <li><svg class="yes" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><span class="en">App names and how long they're used</span><span class="vi">Tên ứng dụng và thời lượng dùng</span></li>
+            <li><svg class="yes" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><span class="en">Web page titles in Chrome &amp; Edge</span><span class="vi">Tiêu đề trang web trên Chrome &amp; Edge</span></li>
+            <li><svg class="yes" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><span class="en">Kept ~180 days, only in your Cloudflare</span><span class="vi">Giữ ~180 ngày, chỉ trên Cloudflare của bạn</span></li>
           </ul>
         </div>
-        <div class="panel">
-          <h3><span class="dot-r">○</span> <span class="en">What it never records</span><span class="vi">Những gì không bao giờ ghi</span></h3>
+        <div>
+          <h3><span class="en">What it never records</span><span class="vi">Những gì không bao giờ ghi</span></h3>
           <ul>
-            <li><svg class="cross" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="en">Keystrokes or passwords</span><span class="vi">Phím gõ hay mật khẩu</span></li>
-            <li><svg class="cross" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="en">Screenshots or the webcam</span><span class="vi">Ảnh màn hình hay webcam</span></li>
-            <li><svg class="cross" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="en">Message or document contents</span><span class="vi">Nội dung tin nhắn hay tài liệu</span></li>
+            <li><svg class="no" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="en">Keystrokes or passwords</span><span class="vi">Phím gõ hay mật khẩu</span></li>
+            <li><svg class="no" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="en">Screenshots or the webcam</span><span class="vi">Ảnh màn hình hay webcam</span></li>
+            <li><svg class="no" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="en">Message or document contents</span><span class="vi">Nội dung tin nhắn hay tài liệu</span></li>
           </ul>
         </div>
       </div>
-      <p class="note"><span class="en">The software stays discoverable, the parent can always uninstall it with their key, and the author has <b>no backdoor</b> into your family's data — it lives only in your account.</span><span class="vi">Phần mềm không ẩn mình, bố mẹ luôn gỡ được bằng mã của mình, và người làm ra nó <b>không có cửa hậu</b> vào dữ liệu nhà bạn — dữ liệu chỉ nằm trong tài khoản của bạn.</span></p>
+      <p class="pnote"><span class="en">The software stays discoverable, the parent can always uninstall it with their key, and the author has <b>no backdoor</b> into your family's data — it lives only in your account.</span><span class="vi">Phần mềm không ẩn mình, bố mẹ luôn gỡ được bằng mã của mình, và người làm ra nó <b>không có cửa hậu</b> vào dữ liệu nhà bạn — dữ liệu chỉ nằm trong tài khoản của bạn.</span></p>
     </div>
   </section>
 
   <!-- Deploy -->
   <section id="deploy">
-    <div class="wrap deploy">
-      <div class="sec-head">
-        <div class="kicker"><span class="en">Get started</span><span class="vi">Bắt đầu</span></div>
-        <h2><span class="en">Deploy your own in ~10 minutes.</span><span class="vi">Tự dựng trong ~10 phút.</span></h2>
+    <div class="wrap">
+      <div class="intro">
+        <p class="kick"><span class="en">Get started</span><span class="vi">Bắt đầu</span></p>
+        <h2><span class="en">Yours in ~10 minutes.</span><span class="vi">Có ngay trong ~10 phút.</span></h2>
         <p><span class="en">Two free accounts and one command. No credit card.</span><span class="vi">Hai tài khoản miễn phí và một câu lệnh. Không cần thẻ.</span></p>
       </div>
       <div class="steps">
         <div class="step">
+          <div class="n">1</div>
           <div>
             <h3><span class="en">Create the free accounts</span><span class="vi">Tạo tài khoản miễn phí</span></h3>
             <p><span class="en">A Cloudflare account, and a Telegram bot via @BotFather.</span><span class="vi">Một tài khoản Cloudflare, và một bot Telegram qua @BotFather.</span></p>
           </div>
         </div>
         <div class="step">
+          <div class="n">2</div>
           <div>
             <h3><span class="en">Clone and run the setup</span><span class="vi">Clone và chạy lệnh cài</span></h3>
             <p><span class="en">It builds the agent, creates the database and deploys — all in one go.</span><span class="vi">Nó tự build agent, tạo cơ sở dữ liệu và deploy — tất cả một lần.</span></p>
@@ -387,34 +349,27 @@ node deploy.mjs</pre>
           </div>
         </div>
         <div class="step">
+          <div class="n">3</div>
           <div>
             <h3><span class="en">Open the link on your phone</span><span class="vi">Mở liên kết trên điện thoại</span></h3>
             <p><span class="en">Tap the link it prints to claim management, then set up the child's PC from the bot.</span><span class="vi">Bấm liên kết nó in ra để nhận quyền quản lý, rồi cài lên máy con từ bot.</span></p>
           </div>
         </div>
       </div>
-      <div class="cta">
-        <a class="btn main" href="https://github.com/nminhducit/HomeHours#readme" target="_blank" rel="noopener"><span class="en">Read the full guide</span><span class="vi">Đọc hướng dẫn đầy đủ</span> →</a>
+      <div class="center-cta">
+        <a class="tlink" href="https://github.com/nminhducit/HomeHours#readme" target="_blank" rel="noopener"><span class="en">Read the full guide</span><span class="vi">Đọc hướng dẫn đầy đủ</span> <span class="chev">›</span></a>
       </div>
     </div>
   </section>
 </main>
 
 <footer>
-  <div class="wrap">
-    <div class="foot">
-      <a class="brand" href="#top">
-        <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#1b64be"/><path d="M13 31 32 14l19 17v17a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4z" fill="#fff"/><path d="M32 27v10l7 4" fill="none" stroke="#f47230" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        HomeHours
-      </a>
-      <div class="flinks">
-        <a href="https://github.com/nminhducit/HomeHours" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/nminhducit/HomeHours#readme" target="_blank" rel="noopener">README (EN)</a>
-        <a href="https://github.com/nminhducit/HomeHours/blob/main/README.vi.md" target="_blank" rel="noopener">README (Tiếng Việt)</a>
-        <a href="https://github.com/nminhducit/HomeHours/blob/main/LICENSE" target="_blank" rel="noopener">AGPL-3.0</a>
-      </div>
-    </div>
-    <p class="copy">Copyright © 2027 <a href="https://github.com/nminhducit">@nminhducit</a> · <span class="en">Licensed under AGPL-3.0. Made with care for families.</span><span class="vi">Giấy phép AGPL-3.0. Làm bằng sự quan tâm dành cho các gia đình.</span></p>
+  <div class="footrow">
+    <span>Copyright © 2027 <a href="https://github.com/nminhducit">@nminhducit</a>. <span class="en">Licensed under AGPL-3.0.</span><span class="vi">Giấy phép AGPL-3.0.</span></span>
+    <span class="sp"></span>
+    <a href="https://github.com/nminhducit/HomeHours" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://github.com/nminhducit/HomeHours#readme" target="_blank" rel="noopener">README (EN)</a>
+    <a href="https://github.com/nminhducit/HomeHours/blob/main/README.vi.md" target="_blank" rel="noopener">Tiếng Việt</a>
   </div>
 </footer>
 
