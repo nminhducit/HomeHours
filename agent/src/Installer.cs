@@ -42,7 +42,7 @@ static class Installer
 
     public static void Install(SetupChoice choice, Action<string> progress)
     {
-        progress("Đang chép chương trình… Copying the program…");
+        progress("Đang chép chương trình... Copying the program...");
         StopService();
         // Inside Program Files a standard user can neither create nor change anything. The data is closed to them as well.
         Directory.CreateDirectory(Data);
@@ -54,7 +54,7 @@ static class Installer
         var self = Assembly.GetExecutingAssembly().Location;
         if (!self.Equals(Program, StringComparison.OrdinalIgnoreCase)) File.Copy(self, Program, true);
 
-        progress("Đang kết nối với Telegram của bố mẹ… Connecting to the parents' Telegram…");
+        progress("Đang kết nối với Telegram của bố mẹ... Connecting to the parents' Telegram...");
         var state = Json.Load<AgentState>(StateFile);
         if (state.Secret == null)
         {
@@ -73,12 +73,12 @@ static class Installer
 
         if (choice.Child.IsAdministrator)
         {
-            progress("Đang tách tài khoản của bố mẹ và của con… Separating the parent and child accounts…");
+            progress("Đang tách tài khoản của bố mẹ và của con... Separating the parent and child accounts...");
             if (choice.ParentPassword != null) Accounts.CreateAdministrator(choice.ParentName, choice.ParentPassword);
             Accounts.Demote(choice.Child.Sid);
         }
 
-        progress("Đang bật bảo vệ… Turning on protection…");
+        progress("Đang bật bảo vệ... Turning on protection...");
         foreach (var name in SafeModeKeys) using (var key = Registry.LocalMachine.CreateSubKey(name)) key.SetValue("", "Service");
         var command = $"\\\"{Program}\\\" service";
         Check(IsInstalled ? Command.Run("sc.exe", $"config {ServiceName} binPath= \"{command}\" start= auto") : Command.Run("sc.exe", $"create {ServiceName} binPath= \"{command}\" start= auto DisplayName= HomeHours"), "tạo dịch vụ", "create the service");

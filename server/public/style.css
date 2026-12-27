@@ -41,7 +41,7 @@ main { display: grid; gap: var(--gap); padding: 8px 20px 48px; }
 .row > .grow { flex: 1; min-width: 0; }
 .split { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 
-/* Buttons — iOS filled / tinted / gray / plain */
+/* Buttons - iOS filled / tinted / gray / plain */
 button, .button { font: inherit; font-weight: 600; letter-spacing: -.01em; color: var(--accent); background: var(--fill); border: 0; border-radius: 12px; padding: 10px 18px; min-height: 44px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: opacity .1s, background .15s; -webkit-tap-highlight-color: transparent; }
 button:hover, .button:hover { background: var(--fill-strong); }
 button:active, .button:active { opacity: .5; }
@@ -54,7 +54,7 @@ button.bare:hover { background: var(--fill); }
 button:disabled { opacity: .3; cursor: default; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* Child picker — iOS segmented control */
+/* Child picker - iOS segmented control */
 #children button { background: transparent; border-radius: 7px; min-height: 30px; padding: 5px 14px; color: var(--ink); font-weight: 500; }
 #children button:hover { background: transparent; }
 #children button.main { background: var(--card); color: var(--ink); box-shadow: 0 0 0 .5px rgba(0,0,0,.04), 0 3px 8px rgba(0,0,0,.12); font-weight: 600; }
@@ -98,7 +98,7 @@ nav button[aria-current] { color: var(--accent); }
 .legend .study { background: var(--study); }
 .legend .play { background: var(--play); }
 
-/* Schedule — iOS inset list rows */
+/* Schedule - iOS inset list rows */
 .day { display: grid; grid-template-columns: 92px 1fr 70px; gap: 12px; align-items: center; width: 100%; background: transparent; border: 0; border-radius: 0; padding: 11px 2px; text-align: left; color: var(--ink); font-weight: 400; min-height: 0; letter-spacing: -.01em; }
 .day:not(:last-child) { box-shadow: inset 0 -.5px var(--line); }
 .day:active { background: var(--fill); }
@@ -145,7 +145,7 @@ td:first-child { white-space: nowrap; color: var(--quiet); }
 code { display: block; background: var(--nested); color: var(--ink); border-radius: 10px; padding: 14px; font: 13px/1.5 "SF Mono", ui-monospace, Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
 ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
 
-/* Dialog — iOS card sheet */
+/* Dialog - iOS card sheet */
 dialog { border: 0; border-radius: 16px; background: var(--card); color: var(--ink); padding: 22px; width: min(500px, calc(100vw - 32px)); box-shadow: 0 12px 48px rgb(0 0 0 / .22); }
 dialog::backdrop { background: rgb(0 0 0 / .4); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 dialog form { display: grid; gap: 16px; }
@@ -163,7 +163,7 @@ dialog h2 { font-size: 20px; font-weight: 700; }
 .picks input { position: absolute; opacity: 0; pointer-events: none; }
 .problem { color: var(--red); }
 
-/* Toast — iOS HUD */
+/* Toast - iOS HUD */
 #toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 7; background: var(--ink); background: color-mix(in srgb, var(--ink) 92%, transparent); color: var(--bg); border-radius: 14px; padding: 9px 9px 9px 18px; display: flex; gap: 10px; align-items: center; max-width: calc(100vw - 32px); box-shadow: 0 8px 30px rgb(0 0 0 / .25); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 #toast button { background: transparent; color: var(--accent); min-height: 34px; padding: 6px 12px; }
 #toast button:hover { background: transparent; opacity: .7; }

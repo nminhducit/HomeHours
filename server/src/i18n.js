@@ -195,25 +195,25 @@ const en = {
   notUnderstood: "I didn't understand that.",
   help: `Tap <b>Manage</b> (the menu button) to open the management page for schedules, blocking and more. Or use these commands:
 
-• /menu — what your child is doing now
-• /add 30 — give 30 more minutes
-• /lock — lock now, /unlock
-• /today, /week — reports
-• /schedule — view school &amp; play hours
-• /web — open the management page
-• /sheet — export the log to a spreadsheet
-• /pair — connect a PC
-• /invite — add another parent
-• /checks — your child's PC weak spots`,
+• /menu - what your child is doing now
+• /add 30 - give 30 more minutes
+• /lock - lock now, /unlock
+• /today, /week - reports
+• /schedule - view school &amp; play hours
+• /web - open the management page
+• /sheet - export the log to a spreadsheet
+• /pair - connect a PC
+• /invite - add another parent
+• /checks - your child's PC weak spots`,
 
   // ----- perform (confirmations) -----
-  noChange: (name) => `${name}: already set that way — nothing changed.`,
+  noChange: (name) => `${name}: already set that way - nothing changed.`,
   willApplyOnline: 'The PC will apply this within about 15 seconds.',
   willApplyOffline: "The PC is off; it'll apply when it's back on.",
   undoBtn: 'Undo',
   okExtra: (m) => `added ${m} min, not counted against play time.`,
   okLock: 'locked for the rest of today.',
-  okUnlock: 'unlocked — back to the normal schedule.',
+  okUnlock: 'unlocked - back to the normal schedule.',
   okSay: (name, text) => `💬 Will show on ${name}'s screen: “${text}”`,
   okBlock: (what) => `blocked ${what}.`,
   okUnblock: (what) => `unblocked ${what}. During study time only study sites stay open.`,
@@ -270,7 +270,7 @@ const en = {
   undoneToast: 'Undone',
   newerChange: 'A newer change exists',
   undoneLine: '↩️ Undone.',
-  cantUndoLine: "Can't undo — a newer change exists.",
+  cantUndoLine: "Can't undo - a newer change exists.",
   netSaved: 'Saved this network',
   keyChanged: 'Key changed',
   noSuchPc: 'That PC is gone',
@@ -280,7 +280,7 @@ const en = {
 
   // ----- reports -----
   notUsedDay: 'No PC use that day.',
-  dayUsage: (study, play, from, to) => `Study ${study}, play ${play}. Used the PC ${from}–${to}.`,
+  dayUsage: (study, play, from, to) => `Study ${study}, play ${play}. Used the PC ${from}-${to}.`,
   hApps: 'Apps',
   hPages: 'Web pages',
   hNotes: 'Notes',
@@ -290,7 +290,7 @@ const en = {
   cmpSame: ' (same as last week)',
   cmpMore: (d) => ` (${d} more than last week)`,
   cmpLess: (d) => ` (${d} less than last week)`,
-  weekTitle: (a, b, name) => `📊 <b>${name}'s week ${a}–${b}</b>`,
+  weekTitle: (a, b, name) => `📊 <b>${name}'s week ${a}-${b}</b>`,
   notUsedWeek: 'No PC use this week.',
   wStudy: (x) => `Study ${x}`,
   wPlay: (x) => `Play ${x}`,
@@ -337,7 +337,7 @@ const en = {
     closed: (what) => `Closed ${what} during study time`,
     browser: (what) => `Closed a browser that can't be filtered: ${what}`,
     tool: (what) => `Closed a system tool: ${what}`,
-    refused: (what) => `Closed ${what} — not allowed by parents`,
+    refused: (what) => `Closed ${what} - not allowed by parents`,
     unknown: (what) => `Closed an unknown app: ${what}`,
     study_site: (what) => `Page not on the study list: ${what}`,
     installed: (what) => `Software installed: ${what}`,

@@ -35,7 +35,7 @@
   <StackPanel Margin="28,24,28,24">
     <StackPanel x:Name="InstallPanel">
       <TextBlock Style="{StaticResource Title}" Text="Kết nối máy này với bố mẹ&#10;Connect this PC to the parents"/>
-      <TextBlock Style="{StaticResource Note}" Margin="0,6,0,0" Text="Làm một lần. Sau đó chỉnh từ xa trong Telegram. Nhật ký ở lại trên Cloudflare của gia đình bạn — không ai khác đọc được.&#10;Do this once. After that, manage it remotely in Telegram. The logs stay on your family's Cloudflare — no one else can read them."/>
+      <TextBlock Style="{StaticResource Note}" Margin="0,6,0,0" Text="Làm một lần. Sau đó chỉnh từ xa trong Telegram. Nhật ký ở lại trên Cloudflare của gia đình bạn - không ai khác đọc được.&#10;Do this once. After that, manage it remotely in Telegram. The logs stay on your family's Cloudflare - no one else can read them."/>
       <Label Content="Con dùng tài khoản nào? · Which account does your child use?" Target="{Binding ElementName=ChildAccount}"/>
       <ComboBox x:Name="ChildAccount" Padding="8"/>
       <TextBlock x:Name="AccountNote" Style="{StaticResource Note}" Margin="0,8,0,0"/>

@@ -92,10 +92,10 @@ sealed class WindowsMachine(string companionPath, bool dialUp) : IMachine
     }
 }
 
-/// <summary>Forces every network adapter onto a filtering resolver, so the whole PC — in-app browsers and virtual machines included — resolves through it. A standard user cannot change an adapter's DNS.</summary>
+/// <summary>Forces every network adapter onto a filtering resolver, so the whole PC - in-app browsers and virtual machines included - resolves through it. A standard user cannot change an adapter's DNS.</summary>
 static class SystemDns
 {
-    // Cloudflare for Families (1.1.1.3): blocks malware and adult content for every app on the PC. Verified addresses — a wrong one would cut the internet.
+    // Cloudflare for Families (1.1.1.3): blocks malware and adult content for every app on the PC. Verified addresses - a wrong one would cut the internet.
     static readonly string[] V4 = ["1.1.1.3", "1.0.0.3"];
     static readonly string[] V6 = ["2606:4700:4700::1113", "2606:4700:4700::1003"];
 

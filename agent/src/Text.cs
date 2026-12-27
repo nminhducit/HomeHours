@@ -2,7 +2,7 @@ using System;
 
 namespace HomeHours;
 
-/// <summary>Every string the agent shows the child — the lock screen, the toasts, the ask-for-time buttons — and the
+/// <summary>Every string the agent shows the child - the lock screen, the toasts, the ask-for-time buttons - and the
 /// weak-spot checks the parents read. The family picks one language in Telegram; it arrives in the sync answer and,
 /// for the companion in the child's session, over the pipe. Until then it is Vietnamese.</summary>
 sealed class Strings
@@ -85,7 +85,7 @@ static class AgentText
         StudyBrowsers = "Study time has started. Reopen your browser to visit study sites.",
         FilterBrowsers = "The browser filter just turned on. Please reopen the browser.",
         BrowserNotFiltered = "This browser can't filter bad sites. Please use Chrome or Edge.",
-        AskedAlready = "You just asked — wait for your parents to reply.",
+        AskedAlready = "You just asked - wait for your parents to reply.",
         AskSent = "Sent to your parents.",
         UnknownApp = "(unknown)",
         WarnLock = minutes => $"{minutes} min until the PC locks. Save your work.",
@@ -93,7 +93,7 @@ static class AgentText
         Bypass = name => $"{name} can't be used on this PC.",
         Refused = name => $"{name} can't be opened on this PC right now.",
         ClosedStudy = name => $"It's study time, so {name} was closed.",
-        UnknownClosed = name => $"{name} can't open on this PC yet — hang on a moment.",
+        UnknownClosed = name => $"{name} can't open on this PC yet - hang on a moment.",
 
         HomeScreen = "Home screen",
         CoverStill = "Your work is still there. In a moment the PC will return to the sign-in screen.",

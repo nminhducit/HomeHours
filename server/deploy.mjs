@@ -6,11 +6,11 @@ import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 process.chdir(import.meta.dirname);
-console.log(`HomeHours — dựng máy chủ (làm một lần, khoảng 10 phút)
+console.log(`HomeHours - dựng máy chủ (làm một lần, khoảng 10 phút)
 
 Chuẩn bị 2 thứ, đều miễn phí:
-  1) Tài khoản Cloudflare — lát nữa trình duyệt tự mở để bạn đăng nhập (chưa có thì bấm "Sign Up", không cần thẻ).
-  2) Bot Telegram — mở @BotFather, nhắn /newbot, đặt tên; nó đưa một "token", lát nữa dán vào đây.
+  1) Tài khoản Cloudflare - lát nữa trình duyệt tự mở để bạn đăng nhập (chưa có thì bấm "Sign Up", không cần thẻ).
+  2) Bot Telegram - mở @BotFather, nhắn /newbot, đặt tên; nó đưa một "token", lát nữa dán vào đây.
 
 Cứ làm theo từng dòng hiện ra bên dưới. Không phải mở thêm file hay lệnh nào khác.`);
 const step = (text) => console.log(`\n${text}`);
@@ -21,22 +21,22 @@ function wrangler(args, { input, show } = {}) {
 }
 
 if (!existsSync('public/HomeHours.exe')) {
-  step('Tạo HomeHours.exe…');
+  step('Tạo HomeHours.exe...');
   if (spawnSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', '..\\agent\\build.ps1'], { stdio: 'inherit' }).status !== 0) process.exit(1);
 }
 
-step('Kiểm tra tài khoản Cloudflare…');
+step('Kiểm tra tài khoản Cloudflare...');
 if (/not authenticated/i.test(wrangler(['whoami']))) wrangler(['login'], { show: true });
 
 const config = readFileSync('wrangler.toml', 'utf8');
 if (config.includes('database_id = "local"')) {
-  step('Tạo cơ sở dữ liệu…');
+  step('Tạo cơ sở dữ liệu...');
   const id = /[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/.exec(wrangler(['d1', 'create', 'homehours']))[0];
   writeFileSync('wrangler.toml', config.replace('database_id = "local"', `database_id = "${id}"`));
 }
 wrangler(['d1', 'execute', 'homehours', '--remote', '--yes', '--file', 'schema.sql']);
 
-step('Đưa máy chủ lên…');
+step('Đưa máy chủ lên...');
 const version = /Version = "([\d.]+)"/.exec(readFileSync('../agent/src/Program.cs', 'utf8'))[1];
 const hash = createHash('sha256').update(readFileSync('public/HomeHours.exe')).digest('hex');
 const address = /https:\/\/[\w.-]+\.workers\.dev/.exec(wrangler(['deploy', '--var', `AGENT_VERSION:${version}`, '--var', `AGENT_HASH:${hash}`]))[0];
@@ -49,7 +49,7 @@ if (!wrangler(['secret', 'list']).includes('BOT_TOKEN')) {
 const claim = randomBytes(16).toString('hex');
 wrangler(['secret', 'bulk'], { input: JSON.stringify({ CLAIM: claim, HOOK_SECRET: randomBytes(24).toString('hex') }) });
 
-step('Nối bot với máy chủ…');
+step('Nối bot với máy chủ...');
 let answer;
 for (let attempt = 0; attempt < 10 && !answer?.bot; attempt++) { // the new secrets need a few seconds to arrive everywhere
   await new Promise((resolve) => setTimeout(resolve, 3000));

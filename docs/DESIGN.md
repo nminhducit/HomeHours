@@ -172,7 +172,7 @@ Không ghi phím bấm, không chụp màn hình, không đọc tin nhắn. Tiê
 | Phần mềm đang dùng lúc cài được công nhận sẵn | Bộ gõ tiếng Việt và Zalo đều chạy từ thư mục người dùng |
 | Thử mật khẩu trống của quản trị viên mỗi ngày một lần | Windows 11 khoá tài khoản sau 10 lần thử sai |
 | Giao diện theo Human Interface Guidelines của Apple | Tinh gọn, quen tay, rõ trên điện thoại lẫn máy tính, sáng và tối |
-| Mỗi gia đình tự deploy lên Cloudflare của chính mình | Nhà cung cấp không đọc được dữ liệu của khách — bán được mà vẫn minh bạch |
+| Mỗi gia đình tự deploy lên Cloudflare của chính mình | Nhà cung cấp không đọc được dữ liệu của khách - bán được mà vẫn minh bạch |
 | Máy con chạy kín đáo: không biểu tượng khay, thông báo trung tính | Con ít để ý việc giám sát; nhưng không giấu khỏi Task Manager, danh sách gỡ cài hay diệt virus |
 
 ## 6. Bảo mật

@@ -114,7 +114,7 @@ sealed class Setup
     {
         var key = Find<TextBox>("RemoveKey").Text;
         if (!Installer.IsRemoveKey(key)) throw new InvalidOperationException("Mã chưa đúng. Mã nằm trong tin nhắn lúc kết nối máy, và ở trang quản lý, mục Cài đặt.\nThat key isn't right. It's in the message from when the PC was connected, and on the management page under Settings.");
-        Say("Đang gỡ… Removing…");
+        Say("Đang gỡ... Removing...");
         var gone = await Task.Run(() => { Installer.RequestRemoval(key); return Installer.WaitRemoved(TimeSpan.FromSeconds(60)); });
         Say("");
         Show("DonePanel");
