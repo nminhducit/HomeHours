@@ -1,0 +1,170 @@
+/* Apple Human Interface Guidelines: SF type, grouped cards, systemBlue, iOS controls. Light + dark, phone + desktop. */
+:root {
+  color-scheme: light dark;
+  --bg: #f2f2f7; --card: #ffffff; --nested: #f2f2f7;
+  --ink: #1c1c1e; --quiet: #8a8a8e; --faint: #c7c7cc; --line: #e4e4ea;
+  --fill: rgba(120,120,128,.12); --fill-strong: rgba(120,120,128,.2);
+  --accent: #007aff; --on-accent: #ffffff; --accent-soft: rgba(0,122,255,.12);
+  --green: #34c759; --red: #ff3b30; --orange: #ff9500;
+  --study: #007aff; --play: #ff9500; --warn: #ff3b30;
+  --radius: 12px; --gap: 16px;
+  --shadow: 0 0 0 .5px rgba(0,0,0,.03), 0 1px 3px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000; --card: #1c1c1e; --nested: #2c2c2e;
+    --ink: #ffffff; --quiet: #98989f; --faint: #5a5a5e; --line: #38383a;
+    --fill: rgba(120,120,128,.24); --fill-strong: rgba(120,120,128,.36);
+    --accent: #0a84ff; --on-accent: #ffffff; --accent-soft: rgba(10,132,255,.24);
+    --green: #30d158; --red: #ff453a; --orange: #ff9f0a;
+    --study: #0a84ff; --play: #ff9f0a; --warn: #ff453a;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif; letter-spacing: -.01em; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 32px; font-weight: 700; letter-spacing: -.021em; }
+h2 { font-size: 20px; font-weight: 600; letter-spacing: -.015em; }
+h3 { font-size: 16px; font-weight: 600; color: var(--quiet); }
+.quiet { color: var(--quiet); }
+.small { font-size: 15px; }
+
+header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 11px; background: var(--bg); padding: 16px 20px 8px; }
+header, main, nav { max-width: 720px; margin-inline: auto; }
+#children { margin-left: auto; display: inline-flex; gap: 2px; }
+#children:has(button) { background: var(--fill); border-radius: 9px; padding: 2px; }
+main { display: grid; gap: var(--gap); padding: 8px 20px 48px; }
+.card { background: var(--card); border-radius: var(--radius); padding: 18px; display: grid; gap: 14px; min-width: 0; box-shadow: var(--shadow); }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.row > .grow { flex: 1; min-width: 0; }
+.split { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+
+/* Buttons — iOS filled / tinted / gray / plain */
+button, .button { font: inherit; font-weight: 600; letter-spacing: -.01em; color: var(--accent); background: var(--fill); border: 0; border-radius: 12px; padding: 10px 18px; min-height: 44px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: opacity .1s, background .15s; -webkit-tap-highlight-color: transparent; }
+button:hover, .button:hover { background: var(--fill-strong); }
+button:active, .button:active { opacity: .5; }
+button.main { background: var(--accent); color: var(--on-accent); }
+button.main:hover { background: var(--accent); opacity: .9; }
+button.tonal { background: var(--accent-soft); color: var(--accent); }
+button.danger { background: var(--fill); color: var(--red); }
+button.bare { background: transparent; color: var(--accent); min-width: 44px; padding: 8px; }
+button.bare:hover { background: var(--fill); }
+button:disabled { opacity: .3; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Child picker — iOS segmented control */
+#children button { background: transparent; border-radius: 7px; min-height: 30px; padding: 5px 14px; color: var(--ink); font-weight: 500; }
+#children button:hover { background: transparent; }
+#children button.main { background: var(--card); color: var(--ink); box-shadow: 0 0 0 .5px rgba(0,0,0,.04), 0 3px 8px rgba(0,0,0,.12); font-weight: 600; }
+#children b { padding: 5px 4px; font-weight: 600; }
+
+/* Tab bar: a toolbar on desktop, a translucent bottom bar on phones */
+nav { display: flex; gap: 2px; padding: 0 20px; }
+nav button { background: transparent; border-radius: 0; flex-direction: column; color: var(--quiet); padding: 6px 14px; font-size: 13px; font-weight: 500; min-height: 0; gap: 3px; }
+nav button:hover { background: transparent; }
+nav .ind { display: inline-flex; }
+nav svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+nav button[aria-current] { color: var(--accent); }
+@media (max-width: 640px) {
+  nav { position: fixed; inset: auto 0 0; z-index: 6; background: var(--card); background: color-mix(in srgb, var(--card) 82%, transparent); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); border-top: .5px solid var(--line); gap: 0; padding: 7px 6px max(8px, env(safe-area-inset-bottom)); max-width: none; }
+  nav button { flex: 1; font-size: 10px; letter-spacing: 0; padding: 2px; }
+  main { padding-bottom: 92px; }
+  header { padding-top: 12px; }
+  h1 { font-size: 28px; }
+}
+
+/* Today */
+.now { font-size: 28px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--faint); display: inline-block; margin-right: 7px; }
+.dot.on { background: var(--green); }
+.quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ask p { white-space: pre-line; }
+.events { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.events li { display: grid; grid-template-columns: 86px 1fr; gap: 12px; }
+
+/* One day from midnight to midnight: what is planned is pale, what happened is solid */
+.ribbon { position: relative; height: 30px; border-radius: 8px; background: var(--fill); overflow: hidden; }
+.ribbon i { position: absolute; top: 0; bottom: 0; }
+.ribbon .study { background: var(--study); }
+.ribbon .play { background: var(--play); }
+.ribbon.both .plan { opacity: .3; }
+.ribbon.both .used { top: 9px; bottom: 9px; border-radius: 2px; }
+.ribbon .here { width: 2px; background: var(--ink); }
+.hours { display: flex; justify-content: space-between; color: var(--quiet); font-size: 13px; margin-top: 5px; }
+.legend { display: flex; gap: 16px; font-size: 15px; color: var(--quiet); flex-wrap: wrap; }
+.legend b { width: 12px; height: 12px; border-radius: 4px; display: inline-block; margin-right: 6px; vertical-align: -1px; }
+.legend .study { background: var(--study); }
+.legend .play { background: var(--play); }
+
+/* Schedule — iOS inset list rows */
+.day { display: grid; grid-template-columns: 92px 1fr 70px; gap: 12px; align-items: center; width: 100%; background: transparent; border: 0; border-radius: 0; padding: 11px 2px; text-align: left; color: var(--ink); font-weight: 400; min-height: 0; letter-spacing: -.01em; }
+.day:not(:last-child) { box-shadow: inset 0 -.5px var(--line); }
+.day:active { background: var(--fill); }
+.day .ribbon { height: 22px; }
+
+/* Lists of sites and programs */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; background: var(--fill); color: var(--ink); border-radius: 9px; padding-left: 13px; font-size: 15px; max-width: 100%; }
+.chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip button { background: transparent; min-height: 36px; min-width: 36px; padding: 0 10px; color: var(--quiet); font-size: 17px; border-radius: 9px; }
+.chip button:hover { background: var(--fill-strong); }
+form.add { display: flex; gap: 8px; }
+input:not([type=checkbox]), select, textarea { font: inherit; color: var(--ink); background: var(--nested); border: 0; border-radius: 10px; padding: 11px 14px; min-height: 44px; min-width: 0; }
+input:not([type=checkbox]):focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+form.add input { flex: 1; }
+
+/* iOS switch */
+label.switch { display: flex; gap: 14px; align-items: flex-start; cursor: pointer; }
+label.switch input { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 51px; height: 31px; margin: 1px 0 0; border-radius: 31px; background: var(--fill-strong); cursor: pointer; transition: background .2s; }
+label.switch input::before { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .25), 0 1px 1px rgb(0 0 0 / .12); transition: transform .22s; }
+label.switch input:checked { background: var(--green); }
+label.switch input:checked::before { transform: translateX(20px); }
+label.switch input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Bars */
+.bar { display: grid; grid-template-columns: minmax(0, 42%) 1fr; gap: 12px; align-items: center; padding: 4px 0; }
+.bar .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.week .bar { grid-template-columns: 74px 1fr; }
+.bar .track { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.bar .track i { height: 16px; flex: none; border-radius: 4px; }
+.bar .track span { padding-left: 8px; white-space: nowrap; font-size: 14px; color: var(--quiet); }
+.bar .study { background: var(--study); }
+.bar .play { background: var(--play); }
+button.bar { width: 100%; background: transparent; border-radius: 9px; text-align: left; min-height: 36px; padding: 6px 8px; justify-content: normal; color: var(--ink); font-weight: 400; letter-spacing: -.01em; }
+button.bar:hover { background: transparent; }
+button.bar:active { background: var(--fill); }
+button.bar[aria-pressed="true"] { background: var(--accent-soft); }
+button.bar[aria-pressed="true"] .name { font-weight: 600; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+td, th { text-align: left; vertical-align: top; padding: 9px 10px 9px 0; border-bottom: .5px solid var(--line); overflow-wrap: anywhere; }
+th { color: var(--quiet); font-weight: 600; }
+td:first-child { white-space: nowrap; color: var(--quiet); }
+
+code { display: block; background: var(--nested); color: var(--ink); border-radius: 10px; padding: 14px; font: 13px/1.5 "SF Mono", ui-monospace, Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
+ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+
+/* Dialog — iOS card sheet */
+dialog { border: 0; border-radius: 16px; background: var(--card); color: var(--ink); padding: 22px; width: min(500px, calc(100vw - 32px)); box-shadow: 0 12px 48px rgb(0 0 0 / .22); }
+dialog::backdrop { background: rgb(0 0 0 / .4); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+dialog form { display: grid; gap: 16px; }
+dialog h2 { font-size: 20px; font-weight: 700; }
+.periods { display: grid; gap: 8px; }
+.period { display: grid; grid-template-columns: 1fr auto auto auto; gap: 6px; align-items: center; }
+.period input { padding-inline: 10px; }
+
+/* Multi-select tokens */
+.picks { display: flex; flex-wrap: wrap; gap: 8px; border: 0; margin: 0; padding: 0; }
+.picks legend { padding: 0 0 8px; color: var(--quiet); font-size: 15px; }
+.picks label { background: var(--fill); border-radius: 9px; padding: 8px 14px; cursor: pointer; font-weight: 500; font-size: 15px; }
+.picks label:has(:checked) { background: var(--accent); color: var(--on-accent); }
+.picks label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.picks input { position: absolute; opacity: 0; pointer-events: none; }
+.problem { color: var(--red); }
+
+/* Toast — iOS HUD */
+#toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 7; background: var(--ink); background: color-mix(in srgb, var(--ink) 92%, transparent); color: var(--bg); border-radius: 14px; padding: 9px 9px 9px 18px; display: flex; gap: 10px; align-items: center; max-width: calc(100vw - 32px); box-shadow: 0 8px 30px rgb(0 0 0 / .25); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+#toast button { background: transparent; color: var(--accent); min-height: 34px; padding: 6px 12px; }
+#toast button:hover { background: transparent; opacity: .7; }
+#tip { position: fixed; z-index: 8; pointer-events: none; background: var(--ink); background: color-mix(in srgb, var(--ink) 92%, transparent); color: var(--bg); border-radius: 8px; padding: 6px 10px; font-size: 13px; max-width: 280px; white-space: pre-line; box-shadow: 0 6px 20px rgb(0 0 0 / .2); }
