@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { explain, t } from '../src/i18n.js';
 import { applyPlan, understand } from '../src/language.js';
 import { cleanSite, defaultRules, formatPeriods, parsePeriods } from '../src/rules.js';
 
@@ -46,5 +47,16 @@ test('periods are read as people write them, and wrong ones are named', () => {
 
 test('a pasted address becomes the site, and a phrase is refused', () => {
   assert.equal(cleanSite('https://www.OLM.vn/'), 'olm.vn');
-  assert.throws(() => cleanSite('phim hay'), /không giống địa chỉ/);
+  assert.throws(() => cleanSite('phim hay'), (problem) => /"phim hay" không giống địa chỉ/.test(explain(problem, 'vi')) && /"phim hay" doesn't look like/.test(explain(problem, 'en')));
+});
+
+test('the bot understands every sentence its help suggests', () => {
+  const suggested = [...t('vi').help.matchAll(/<i>(.+?)<\/i>/g)].map(([, sentence]) => sentence);
+  assert.ok(suggested.length > 10);
+  assert.deepEqual(suggested.filter((sentence) => !understand(sentence, MONDAY)), []);
+});
+
+test('both languages have the same texts', () => {
+  const shape = (texts) => Object.entries(texts).map(([key, text]) => `${key} ${typeof text === 'object' ? shape(text) : typeof text}`).sort().join(', ');
+  assert.equal(shape(t('en')), shape(t('vi')));
 });

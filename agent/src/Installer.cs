@@ -104,6 +104,9 @@ static class Installer
     const string ServiceRights = "D:(A;;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;SY)(A;;CCLCSWRPLORC;;;BA)(A;;CCLCSWLORC;;;AU)";
     public static void LockService() { try { Command.Run("sc.exe", $"sdset {ServiceName} {ServiceRights}"); } catch (Exception) { } }
 
+    // After an update the list of installed programs would still show the version that was installed first.
+    public static void ShowVersion() { try { using var key = Registry.LocalMachine.OpenSubKey(UninstallKey, true); key?.SetValue("DisplayVersion", HomeHours.Program.Version); } catch (Exception) { } }
+
     static void Check(int exitCode, string viStep, string enStep) { if (exitCode != 0) throw new InvalidOperationException($"Không {viStep} được (mã {exitCode}). Could not {enStep} (code {exitCode})."); }
 
     static void StopService()

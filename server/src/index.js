@@ -2,12 +2,13 @@
 
 import { pair, sync } from './agent.js';
 import { handleUpdate } from './bot.js';
-import { commandList, t } from './i18n.js';
+import { t } from './i18n.js';
 import { alertParents, describeEvent } from './notices.js';
 import { dailyDigest, logAsCsv, weekReport } from './report.js';
 import { dayOfWeek, localClock, localDate, shiftDate } from './rules.js';
 import { all, claimOnce, getValue, run } from './store.js';
-import { call, tellParents } from './telegram.js';
+import { call, registerBot, tellParents } from './telegram.js';
+import { keepUpdated, keyWorks } from './update.js';
 import { handleWeb } from './web.js';
 
 const seconds = () => Math.floor(Date.now() / 1000);
@@ -30,27 +31,32 @@ export default {
     if (pathname === '/log.csv') return logFile(env, url);
     const setup = /^\/s\/([A-Za-z0-9]{8})(\/HomeHours\.exe)?$/.exec(pathname);
     if (setup) return setup[2] ? program(env, url, setup[1]) : env.ASSETS.fetch(new Request(new URL('/setup', url)));
-    return new Response('Không có trang này', { status: 404 });
+    return new Response('Không có trang này · Page not found', { status: 404 });
   },
 
-  async scheduled(event, env) { await timedJobs(env, env.NOW?.() ?? seconds()); },
+  async scheduled(event, env) {
+    const now = env.NOW?.() ?? seconds();
+    // The update goes first, since it may bring the repair for a job that fails. The run that puts one up does nothing else:
+    // on Cloudflare's free plan a run has 10 ms of computing time, and the jobs can wait five minutes.
+    let updated = false;
+    try { updated = await keepUpdated(env, now); } finally { if (!updated) await timedJobs(env, now); }
+  },
 };
 
 // deploy.mjs calls this once the server runs. The bot's token never leaves Cloudflare.
 async function connect(request, env, url) {
   if (!env.CLAIM || request.headers.get('x-claim') !== env.CLAIM) return new Response('', { status: 403 });
   const bot = await call(env, 'getMe', {});
-  if (!bot) return Response.json({ error: 'Telegram không nhận token này' }, { status: 400 });
-  await call(env, 'setWebhook', { url: `${url.origin}/telegram`, secret_token: env.HOOK_SECRET, allowed_updates: ['message', 'callback_query'] });
-  await call(env, 'setMyCommands', { commands: commandList(await getValue(env.DB, 'lang') ?? 'vi') });
-  return Response.json({ bot: bot.username });
+  if (!bot) return Response.json({ error: 'token' }, { status: 400 });
+  await registerBot(env, url.origin);
+  return Response.json({ bot: bot.username, updates: await keyWorks(env) });
 }
 
 // The program carries the address of this server and the code at its end, so nobody has to type them.
 // Windows ignores extra bytes after a program, and the program reads its own last line.
 async function program(env, url, code) {
   const file = await env.ASSETS.fetch(new Request(new URL('/HomeHours.exe', url)));
-  if (!file.ok) return new Response('Chưa có HomeHours.exe trên máy chủ', { status: 503 });
+  if (!file.ok) return new Response('Máy chủ chưa có HomeHours.exe. Chạy lại node deploy.mjs.\nThe server has no HomeHours.exe yet. Run node deploy.mjs again.', { status: 503 });
   const exe = new Uint8Array(await file.arrayBuffer());
   const note = new TextEncoder().encode(`\nHomeHours|${url.origin}|${code.toUpperCase()}`);
   const whole = new Uint8Array(exe.length + note.length);
@@ -61,7 +67,7 @@ async function program(env, url, code) {
 
 async function logFile(env, url) {
   const key = await getValue(env.DB, 'csvKey');
-  if (!key || url.searchParams.get('key') !== key) return new Response('Khoá không đúng', { status: 403 });
+  if (!key || url.searchParams.get('key') !== key) return new Response('Khoá không đúng · Wrong key', { status: 403 });
   const text = await logAsCsv(env, { month: url.searchParams.get('month'), child: url.searchParams.get('child') }, await getValue(env.DB, 'lang') ?? 'vi');
   return new Response(url.searchParams.has('download') ? `\ufeff${text}` : text, { headers: { // Excel needs the mark to read Vietnamese
     'content-type': 'text/csv; charset=utf-8', 'cache-control': 'no-store',

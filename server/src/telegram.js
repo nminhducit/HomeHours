@@ -1,6 +1,7 @@
 // Talking to Telegram.
 
-import { all } from './store.js';
+import { commandList } from './i18n.js';
+import { all, getValue } from './store.js';
 
 export const escape = (text) => String(text ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -21,6 +22,12 @@ const body = (text, buttons) => ({
 export const send = (env, chat, text, buttons) => call(env, 'sendMessage', { chat_id: chat, ...body(text, buttons) });
 export const edit = (env, chat, message, text, buttons) =>
   call(env, 'editMessageText', { chat_id: chat, message_id: message, ...body(text, buttons ?? []) });
+
+// What Telegram has to know about this server: where messages go, and which commands the bot offers.
+export async function registerBot(env, origin) {
+  await call(env, 'setWebhook', { url: `${origin}/telegram`, secret_token: env.HOOK_SECRET, allowed_updates: ['message', 'callback_query'] });
+  await call(env, 'setMyCommands', { commands: commandList(await getValue(env.DB, 'lang') ?? 'vi') });
+}
 
 // Returns [[chat, message]] so that the message can be changed later for everyone.
 export async function tellParents(env, text, buttons) {

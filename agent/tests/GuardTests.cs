@@ -13,7 +13,8 @@ static class GuardTests
         pc.LaunchChrome();
         pc.RunUntil("18:00:3");
         Check.Equal(1, pc.Count("SAY Còn 5 phút nữa máy khoá"), "warnings;");
-        Check.Equal("Locked 0 Con đã dùng hết 60 phút chơi hôm nay. Máy mở lại lúc 19:00.", pc.Shown, "the lock screen;");
+        Check.Equal("Locked 0 Hết giờ chơi hôm nay. Máy mở lại lúc 19:00 để học.", pc.Shown, "the lock screen;");
+        Check.Equal("Hết giờ chơi hôm nay", pc.Events("locked"), "the parents read why;");
         Check.True(pc.IsOpen("chrome"), "locking closes nothing");
         pc.RunUntil("18:02");
         Check.Equal(1, pc.Count("LOCK"), "locks after a minute;");
@@ -102,7 +103,7 @@ static class GuardTests
         Check.Equal("WireGuard Tunnel", pc.Events("vpn"));
         pc.Guard.NetworkOk = false;
         pc.Run(4);
-        Check.True(pc.Shown.StartsWith("Locked 0 Máy đang đi qua VPN"), pc.Shown);
+        Check.True(pc.Shown.StartsWith("Locked 0 Máy đang dùng VPN") && !pc.Guard.Current.CanAsk, pc.Shown);
         pc.Rules.AllowVpn = true;
         pc.Run(4);
         Check.True(pc.Shown.StartsWith("Play"), pc.Shown);
@@ -138,7 +139,7 @@ static class GuardTests
         link.Say("Còn 5 phút");
         Check.True(Json.Read<ToCompanion>(new System.IO.StreamReader(pipe).ReadLine()).Say == "Còn 5 phút", "the message arrives");
         var time = System.Diagnostics.Stopwatch.StartNew();
-        for (var i = 0; i < 20000; i++) link.Show("Play", i, "");   // nobody reads: a frozen companion
+        for (var i = 0; i < 20000; i++) link.Show(new Verdict(Mode.Play, i));   // nobody reads: a frozen companion
         Check.True(time.ElapsedMilliseconds < 3000, "a frozen companion does not stop the guard");
         pipe.Dispose();
         wait(() => !link.Connected);

@@ -5,12 +5,11 @@ namespace HomeHours.Tests;
 
 static class ScheduleTests
 {
-    static string See(string local, double played = 0, Action<Rules> change = null, string danger = null)
+    static string See(string local, double played = 0, Action<Rules> change = null, Verdict danger = null)
     {
         var rules = PretendPc.SchoolRules();
         change?.Invoke(rules);
-        var verdict = Schedule.Decide(rules, DateTime.Parse(local), PretendPc.At(local), played, danger);
-        return $"{verdict.Mode} {Math.Round(verdict.MinutesLeft)} {verdict.Reason}".Trim();
+        return PretendPc.Read(Schedule.Decide(rules, DateTime.Parse(local), PretendPc.At(local), played, danger));
     }
 
     [Test] static void The_day_is_followed()   // 2026-12-28 is a Monday
@@ -20,9 +19,15 @@ static class ScheduleTests
         Check.Equal("Play 10", See("2026-12-28 18:50"));
         Check.Equal("Study 120", See("2026-12-28 19:00", 60), "study time opens when the play minutes are gone");
         Check.Equal("Study 60", See("2026-12-27 09:00"), "Sunday uses the last row");
-        Check.Equal("Locked 0 Con đã dùng hết 60 phút chơi hôm nay. Máy mở lại lúc 19:00.", See("2026-12-28 18:00", 60));
+    }
+
+    [Test] static void The_lock_screen_says_when_the_PC_opens_and_for_what()
+    {
+        Check.Equal("Locked 0 Hết giờ chơi hôm nay. Máy mở lại lúc 19:00 để học.", See("2026-12-28 18:00", 60));
         Check.Equal("Locked 0 Chưa tới giờ dùng máy. Máy mở lại lúc 17:00.", See("2026-12-28 08:00"));
-        Check.Equal("Locked 0 Chưa tới giờ dùng máy. Hẹn con ngày mai.", See("2026-12-28 23:00"));
+        Check.Equal("Locked 0 Hết giờ dùng máy hôm nay. Máy mở lại lúc 17:00 ngày mai.", See("2026-12-28 23:00", 60), "tomorrow has its own play minutes;");
+        Check.Equal("Locked 0 Hết giờ dùng máy hôm nay. Máy mở lại lúc 08:00 ngày mai để học.", See("2027-01-01 23:00"), "Saturday starts with study;");
+        Check.Equal("Locked 0 Hết giờ dùng máy hôm nay", See("2026-12-28 23:00", 0, rules => rules.Dates["2026-12-29"] = new DayPlan()), "no promise for a day without a time;");
     }
 
     [Test] static void One_date_replaces_its_weekday() =>
@@ -32,9 +37,9 @@ static class ScheduleTests
     {
         var evening = PretendPc.At("2026-12-28 23:00");
         Check.Equal("Extra 30", See("2026-12-28 23:00", 60, rules => rules.ExtraUntil = evening + 1800));
-        Check.Equal("Locked 0 VPN", See("2026-12-28 23:00", 60, rules => rules.ExtraUntil = evening + 1800, "VPN"));
-        Check.Equal("Locked 0 Bố mẹ đã khoá máy. Máy mở lại lúc 19:00.", See("2026-12-28 17:30", 0, rules => rules.LockUntil = PretendPc.At("2026-12-28 18:30")));
-        Check.Equal("Locked 0 Bố mẹ đã khoá máy. Hẹn con ngày mai.", See("2026-12-28 17:30", 0, rules => rules.LockUntil = PretendPc.At("2026-12-29 00:00")));
+        Check.Equal("Locked 0 VPN", See("2026-12-28 23:00", 60, rules => rules.ExtraUntil = evening + 1800, new Verdict(Mode.Locked, 0, "VPN")));
+        Check.Equal("Locked 0 Bố mẹ đã khoá máy. Máy mở lại lúc 18:30.", See("2026-12-28 17:30", 0, rules => rules.LockUntil = PretendPc.At("2026-12-28 18:30")), "play time is still on then;");
+        Check.Equal("Locked 0 Bố mẹ đã khoá máy. Máy mở lại lúc 17:00 ngày mai.", See("2026-12-28 17:30", 0, rules => rules.LockUntil = PretendPc.At("2026-12-29 00:00")));
     }
 
     [Test] static void The_clock_cannot_be_turned_back()

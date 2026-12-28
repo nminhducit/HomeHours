@@ -2,6 +2,7 @@
 
 import { addTime, answerAsk, createCode, describeAsk, editRules, forgetDevice, getChild, lockNow, showToChild, takeCode, undo, unlock } from './actions.js';
 import { sheetFormula } from './bot.js';
+import { Problem, explain, t } from './i18n.js';
 import { daysUsed, timeline, topUses } from './report.js';
 import { dayOfWeek, localDate, shiftDate } from './rules.js';
 import { all, getValue, hash, hmac, hmacHex, newSecret, one, run } from './store.js';
@@ -11,19 +12,20 @@ const MONTH = 30 * 86400;
 
 export async function handleWeb(request, env, now, url) {
   const path = url.pathname.slice('/web/'.length).split('/');
-  if (path[0] === 'enter') return enter(request, env, now);
+  const lang = await getValue(env.DB, 'lang') ?? 'vi';
+  if (path[0] === 'enter') return enter(request, env, now, lang);
   const token = (request.headers.get('authorization') ?? '').replace('Bearer ', '');
   const parent = await one(env.DB, 'SELECT parent.* FROM session JOIN parent USING (chat) WHERE hash = ? AND until > ?', await hash(token), now);
-  if (!parent) return json({ error: 'Phiên đã hết. Mở lại từ Telegram nhé.' }, 401);
+  if (!parent) return json({ error: t(lang).errors.signIn() }, 401);
   const body = request.method === 'GET' ? {} : await request.json();
-  try { return json(await route(request.method, path, { env, now, url, parent, body }) ?? { ok: true }); }
-  catch (problem) { return json({ error: problem.message }, 400); }
+  try { return json(await route(request.method, path, { env, now, url, parent, body, lang }) ?? { ok: true }); }
+  catch (problem) { return json({ error: explain(problem, lang) }, 400); }
 }
 
-async function enter(request, env, now) {
+async function enter(request, env, now, lang) {
   const { telegram, code } = await request.json();
   const chat = telegram ? await readTelegramUser(telegram, env.BOT_TOKEN, now) : (await takeCode(env, 'login', code ?? '', now))?.chat;
-  if (!chat || !await one(env.DB, 'SELECT 1 FROM parent WHERE chat = ?', chat)) return json({ error: 'Bạn chưa được mời vào nhóm quản lý, hoặc liên kết đã hết hạn.' }, 403);
+  if (!chat || !await one(env.DB, 'SELECT 1 FROM parent WHERE chat = ?', chat)) return json({ error: t(lang).errors.notInvited() }, 403);
   const token = newSecret();
   await run(env.DB, 'INSERT INTO session (hash, chat, until) VALUES (?, ?, ?)', await hash(token), chat, now + MONTH);
   return json({ token });
@@ -39,11 +41,11 @@ export async function readTelegramUser(data, botToken, now) {
   return genuine && now - Number(fields.get('auth_date')) < 86400 ? JSON.parse(fields.get('user')).id : null;
 }
 
-async function route(method, [what, id, action], { env, now, url, parent, body }) {
-  if (method === 'GET' && what === 'home') return home(env, now, url);
+async function route(method, [what, id, action], { env, now, url, parent, body, lang }) {
+  if (method === 'GET' && what === 'home') return home(env, now, url, lang);
   if (what === 'child') {
     const child = await getChild(env, Number(id));
-    if (!child) throw new Error('Không còn tài khoản này');
+    if (!child) throw new Problem('gone');
     if (method === 'GET' && action === 'report') return report(env, child, url.searchParams.get('day') ?? localDate(now, child.offset));
     if (method === 'POST' && action === 'rules') return { undo: await editRules(env, child.id, now, body) };
     if (method === 'POST' && action === 'extra') return { undo: await addTime(env, child.id, now, Math.min(Math.max(Number(body.minutes) || 0, 1), 600)) };
@@ -52,20 +54,19 @@ async function route(method, [what, id, action], { env, now, url, parent, body }
     if (method === 'POST' && action === 'say') return void await showToChild(env, child.id, now, body.text);
     if (method === 'POST' && action === 'name') return void await run(env.DB, 'UPDATE child SET name = ? WHERE id = ?', String(body.name).trim().slice(0, 40) || child.name, child.id);
   }
-  if (method === 'POST' && what === 'undo') { if (!await undo(env, Number(id))) throw new Error('Đã có thay đổi mới hơn'); return null; }
-  if (method === 'POST' && what === 'ask') { if (!await answerAsk(env, Number(id), String(body.answer), parent.name, now)) throw new Error('Đã có người trả lời rồi'); return null; }
+  if (method === 'POST' && what === 'undo') { if (!await undo(env, Number(id))) throw new Error(t(lang).newerChange); return null; }
+  if (method === 'POST' && what === 'ask') { if (!await answerAsk(env, Number(id), String(body.answer), parent.name, now, lang)) throw new Error(t(lang).alreadyAnswered); return null; }
   if (method === 'POST' && what === 'pair') return { address: `${url.origin.replace('https://', '')}/s/${await createCode(env, 'pair', parent.chat, now, 86400)}` };
   if (method === 'DELETE' && what === 'device') return void await forgetDevice(env, Number(id));
   if (method === 'DELETE' && what === 'parent') {
-    if (Number(id) === parent.chat) throw new Error('Không tự gỡ mình được');
+    if (Number(id) === parent.chat) throw new Problem('notSelf');
     await run(env.DB, 'DELETE FROM session WHERE chat = ?', Number(id));
     return void await run(env.DB, 'DELETE FROM parent WHERE chat = ?', Number(id));
   }
-  throw new Error('Không có mục này');
+  throw new Error('not found');
 }
 
-async function home(env, now, url) {
-  const lang = await getValue(env.DB, 'lang') ?? 'vi';
+async function home(env, now, url, lang) {
   const [children, asks, events, devices, parents, formula] = await Promise.all([
     all(env.DB, 'SELECT child.*, device.name AS pc, device.online, device.seen, device.offset FROM child JOIN device ON device.id = child.device ORDER BY child.id'),
     all(env.DB, 'SELECT ask.id, ask.child, ask.kind, ask.what, ask.at FROM ask JOIN child ON child.id = ask.child WHERE answer IS NULL AND at > ? ORDER BY ask.id DESC LIMIT 20', now - 86400),
@@ -87,7 +88,7 @@ async function home(env, now, url) {
 }
 
 async function report(env, child, day) {
-  if (!/^\d{4}-\d\d-\d\d$/.test(day)) throw new Error('Ngày chưa đúng');
+  if (!/^\d{4}-\d\d-\d\d$/.test(day)) throw new Problem('badDay');
   const monday = shiftDate(day, -dayOfWeek(day));
   const [week, apps, pages, rows] = await Promise.all([
     daysUsed(env, child.id, monday, shiftDate(monday, 6)), topUses(env, child.id, day, day, 'app', 12), topUses(env, child.id, day, day, 'title', 15), timeline(env, child.id, day),

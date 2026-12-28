@@ -53,7 +53,7 @@ const TEXT = {
     answered: 'Đã trả lời con',
     sayPlaceholder: 'Xuống ăn cơm nhé',
     sayTitle: (name) => `Nhắn ${name}`,
-    sayLabel: 'Hiện ngay trên màn hình của con',
+    sayLabel: 'Hiện trên màn hình của con. Máy đang tắt thì hiện khi con mở máy.',
     send: 'Gửi',
     sent: 'Đã gửi',
     cancel: 'Thôi',
@@ -63,7 +63,7 @@ const TEXT = {
     undo: 'Hoàn tác',
     // schedule
     weekly: 'Hằng tuần',
-    weeklyNote: 'Giờ học chỉ mở được trang học và không trừ vào phút chơi. Ngoài hai khung thì máy khoá. Bấm vào một ngày để sửa.',
+    weeklyNote: 'Giờ học chỉ mở được trang học và không trừ vào phút chơi. Ngoài giờ học và giờ chơi thì máy khoá. Bấm vào một ngày để sửa.',
     special: 'Riêng một ngày',
     specialNote: 'Nghỉ lễ, ngày thi, đi chơi. Thay cho lịch hằng tuần của ngày đó.',
     dateLabel: 'Ngày',
@@ -106,7 +106,7 @@ const TEXT = {
     allowBtn: 'Cho phép',
     guards: 'Lớp bảo vệ',
     filterWebT: 'Lọc trang người lớn, cờ bạc, lừa đảo',
-    filterWebN: 'Chỉ tắt khi mạng ở trường làm con không vào được trang nào.',
+    filterWebN: 'Chỉ tắt khi có mạng mà không mở được trang nào: một số mạng chặn bộ lọc này.',
     allowVpnT: 'Cho phép dùng VPN',
     allowVpnN: 'Bật khi trường học hoặc công việc cần. Con sẽ có đường lách bộ lọc.',
     // report
@@ -143,16 +143,17 @@ const TEXT = {
     rename: 'Đổi tên',
     removeKey: 'Mã gỡ cài đặt: ',
     forgetTitle: (name) => `Bỏ ${name}?`,
-    forgetBody: 'Nhật ký và luật của máy này trên máy chủ sẽ bị xoá, không lấy lại được. HomeHours trên máy đó vẫn chạy theo luật cuối cùng cho tới khi bạn gỡ nó.',
+    forgetBody: (key) => `Nhật ký và luật của máy này trên máy chủ sẽ bị xoá, không lấy lại được. HomeHours trên máy đó vẫn chạy theo luật cuối cùng cho tới khi bạn gỡ nó bằng mã ${key}. Ghi lại mã này trước, xoá xong trang này không còn hiện nữa.`,
     delete: 'Xoá',
     forgetBtn: 'Bỏ máy này',
     addDevice: 'Thêm máy',
-    addDeviceNote: 'Lấy địa chỉ, mở trên máy của con, rồi chạy file tải về. Mọi nhật ký ở lại trên Cloudflare của gia đình bạn - không ai khác đọc được.',
+    addDeviceNote: 'Lấy địa chỉ, mở trên máy của con, rồi chạy file tải về. Nhật ký nằm trên Cloudflare của chính gia đình bạn, người làm ra HomeHours không đọc được.',
     getAddress: 'Lấy địa chỉ cài đặt',
     managers: 'Người quản lý',
     removeParent: 'Gỡ',
     inviteNote: 'Để mời thêm người, gõ /moi trong Telegram.',
-    // empty / closed
+    // empty / closed / offline
+    noNetwork: 'Không kết nối được. Kiểm tra mạng rồi thử lại nhé.',
     noDevices: 'Chưa có máy nào',
     noDevicesBody: 'Mở tab Cài đặt để lấy địa chỉ, rồi mở nó trên máy của con.',
     reopenTitle: 'Mở lại từ Telegram',
@@ -177,7 +178,7 @@ const TEXT = {
     left: (n) => `, ${n} min left`,
     nobody: 'Nobody using the PC',
     pcOff: (pc, clk, date) => `${pc} is off, last seen ${clk} on ${date}`,
-    planVsUsed: 'Faint is the schedule, solid is used',
+    planVsUsed: 'Faint: schedule. Solid: actual use.',
     todayUsage: (study, play, max) => `Study ${study}, play ${play}. Today's play cap is ${max} min.`,
     giveMore: 'Give more time',
     plusMin: (m) => `+${m} min`,
@@ -195,17 +196,17 @@ const TEXT = {
     answered: 'Answered',
     sayPlaceholder: 'Come down for dinner',
     sayTitle: (name) => `Message ${name}`,
-    sayLabel: "Shows on your child's screen right away",
+    sayLabel: "Shows on your child's screen. If the PC is off, it shows when your child signs in.",
     send: 'Send',
     sent: 'Sent',
     cancel: 'Cancel',
-    restored: 'Put back',
+    restored: 'Undone',
     saved: 'Saved',
     savedSoon: (text) => `${text}. The PC applies it within about 15 seconds.`,
     undo: 'Undo',
     // schedule
     weekly: 'Weekly',
-    weeklyNote: 'Study time only opens study sites and does not count against play minutes. Outside the two windows the PC is locked. Tap a day to edit.',
+    weeklyNote: 'Study time only opens study sites and does not count against play minutes. Outside study and play time the PC is locked. Tap a day to edit.',
     special: 'One-off day',
     specialNote: "Holidays, exam days, trips. Replaces that day's weekly schedule.",
     dateLabel: 'Date',
@@ -248,7 +249,7 @@ const TEXT = {
     allowBtn: 'Allow',
     guards: 'Protection layers',
     filterWebT: 'Filter adult, gambling and scam sites',
-    filterWebN: 'Only turn off if the school network blocks every site for your child.',
+    filterWebN: 'Only turn it off when the PC is online but no site opens: some networks block this filter.',
     allowVpnT: 'Allow VPN use',
     allowVpnN: 'Turn on when school or work needs it. Your child will have a way around the filter.',
     // report
@@ -285,16 +286,17 @@ const TEXT = {
     rename: 'Rename',
     removeKey: 'Uninstall key: ',
     forgetTitle: (name) => `Remove ${name}?`,
-    forgetBody: "This PC's log and rules on the server will be deleted and can't be recovered. HomeHours on that PC keeps running on its last rules until you uninstall it.",
+    forgetBody: (key) => `This PC's log and rules on the server will be deleted and can't be recovered. HomeHours on that PC keeps running on its last rules until you uninstall it with the key ${key}. Write the key down first: this page won't show it afterwards.`,
     delete: 'Delete',
     forgetBtn: 'Remove this PC',
     addDevice: 'Add a PC',
-    addDeviceNote: "Get the address, open it on your child's PC, then run the downloaded file. All logs stay on your family's Cloudflare - no one else can read them.",
+    addDeviceNote: "Get the address, open it on your child's PC, then run the downloaded file. The logs stay on your own family's Cloudflare, where the makers of HomeHours can't read them.",
     getAddress: 'Get the install address',
     managers: 'Managers',
     removeParent: 'Remove',
     inviteNote: 'To add another manager, type /invite in Telegram.',
-    // empty / closed
+    // empty / closed / offline
+    noNetwork: "Couldn't connect. Check your internet and try again.",
     noDevices: 'No PCs yet',
     noDevicesBody: "Open the Settings tab to get the address, then open it on your child's PC.",
     reopenTitle: 'Reopen from Telegram',
@@ -330,7 +332,8 @@ const child = () => home.children.find(({ id }) => id === childId) ?? home.child
 // ----- Server -----
 
 async function ask(method, path, body) {
-  const response = await fetch(`/web/${path}`, { method, headers: { authorization: `Bearer ${token}` }, body: body && JSON.stringify(body) });
+  const response = await fetch(`/web/${path}`, { method, headers: { authorization: `Bearer ${token}` }, body: body && JSON.stringify(body) })
+    .catch(() => { throw new Error(m.noNetwork); }); // the browser's own words are "Failed to fetch"
   const answer = await response.json();
   if (response.status === 401) { localStorage.removeItem('token'); closed(); }
   if (!response.ok) throw new Error(answer.error);
@@ -550,7 +553,7 @@ function settings() {
       home.children.filter((c) => c.device === device.id).map((c) => h('form', { cls: 'add', onsubmit: (event) => { event.preventDefault(); act(`child/${c.id}/name`, { name: event.target.name.value }, m.renamed); } },
         h('input', { name: 'name', value: c.name, maxlength: 40, 'aria-label': m.childName }), h('button', {}, m.rename))),
       h('div', { cls: 'split' }, h('span', { cls: 'small' }, m.removeKey, h('b', {}, device.removeKey)),
-        h('button', { cls: 'danger', onclick: () => open(m.forgetTitle(device.name), [h('p', {}, m.forgetBody)], m.delete, async () => { await ask('DELETE', `device/${device.id}`, {}); await refresh(); return true; }) }, m.forgetBtn)))),
+        h('button', { cls: 'danger', onclick: () => open(m.forgetTitle(device.name), [h('p', {}, m.forgetBody(device.removeKey))], m.delete, async () => { await ask('DELETE', `device/${device.id}`, {}); await refresh(); return true; }) }, m.forgetBtn)))),
     card(h('h2', {}, m.addDevice), h('p', { cls: 'quiet small' }, m.addDeviceNote), h('button', { onclick: async (event) => { const { address } = await ask('POST', 'pair', {}); event.target.replaceWith(h('code', {}, address)); } }, m.getAddress)),
     card(h('h2', {}, m.managers), h('ul', { cls: 'events' }, home.parents.map((parent) => h('li', {}, h('span', {}, parent.name), home.parents.length > 1 && h('button', { cls: 'bare danger', onclick: async () => { try { await ask('DELETE', `parent/${parent.chat}`, {}); await refresh(); } catch (problem) { toast(problem.message); } } }, m.removeParent)))),
       h('p', { cls: 'quiet small' }, m.inviteNote)),
@@ -599,4 +602,5 @@ async function start() {
   await refresh();
   setInterval(() => { if (!document.hidden && !$('dialog').open && tab === 'today') refresh().catch(() => {}); }, 15000);
 }
-start().catch((problem) => toast(problem.message));
+addEventListener('unhandledrejection', ({ reason }) => toast(reason.message)); // whatever fails says so
+start();

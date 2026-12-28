@@ -1,3 +1,4 @@
+-- Runs again with every update, on the data families already have. So only add to it, always with IF NOT EXISTS.
 CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS ran (key TEXT PRIMARY KEY, at INTEGER NOT NULL); -- timed jobs and alerts already done
 

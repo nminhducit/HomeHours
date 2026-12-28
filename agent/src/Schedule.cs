@@ -5,22 +5,23 @@ namespace HomeHours;
 
 public enum Mode { Study, Play, Extra, Locked }
 
-/// <summary>What the child may do now, for how many more minutes, and if nothing, why.</summary>
-sealed class Verdict(Mode mode, double minutesLeft, string reason = "")
+/// <summary>What the child may do now and for how many more minutes. If nothing: why, what comes next, and whether extra time would open the PC.</summary>
+sealed class Verdict(Mode mode, double minutesLeft, string reason = "", string detail = "", bool canAsk = true)
 {
     public readonly Mode Mode = mode;
     public readonly double MinutesLeft = minutesLeft;
-    public readonly string Reason = reason;
+    public readonly string Reason = reason, Detail = detail;
+    public readonly bool CanAsk = canAsk;
 }
 
 static class Schedule
 {
     /// <param name="local">Local time in the time zone chosen at setup.</param>
-    /// <param name="danger">A sentence for the child when the PC is in a state that must stay locked, such as behind a VPN.</param>
-    public static Verdict Decide(Rules rules, DateTime local, long now, double playedMinutes, string danger = null)
+    /// <param name="danger">Given when the PC is in a state that must stay locked, such as behind a VPN.</param>
+    public static Verdict Decide(Rules rules, DateTime local, long now, double playedMinutes, Verdict danger = null)
     {
-        if (rules.LockUntil > now) return new Verdict(Mode.Locked, 0, AgentText.T.LockedByParent + Reopening(rules, local, playedMinutes, rules.LockUntil - now));
-        if (danger != null) return new Verdict(Mode.Locked, 0, danger);
+        if (rules.LockUntil > now) return new Verdict(Mode.Locked, 0, AgentText.T.LockedByParent, Reopening(rules, local, local.AddSeconds(rules.LockUntil - now), playedMinutes).Text);
+        if (danger != null) return danger;
         if (rules.ExtraUntil > now) return new Verdict(Mode.Extra, (rules.ExtraUntil - now) / 60.0);
 
         var day = PlanFor(rules, local);
@@ -29,7 +30,8 @@ static class Schedule
         if (Covering(day.Study, minute) is { } study) return new Verdict(Mode.Study, study[1] - minute);
         var play = Covering(day.Play, minute);
         if (play != null && quota > 0) return new Verdict(Mode.Play, Math.Min(play[1] - minute, quota));
-        return new Verdict(Mode.Locked, 0, (play != null ? AgentText.T.PlayedOut(day.Max) : AgentText.T.NotYet) + Reopening(rules, local, playedMinutes, 0));
+        var (today, text) = Reopening(rules, local, local, playedMinutes);
+        return new Verdict(Mode.Locked, 0, play != null ? AgentText.T.PlayedOut : today ? AgentText.T.NotYet : AgentText.T.DoneToday, text);
     }
 
     public static DayPlan PlanFor(Rules rules, DateTime local) =>
@@ -37,14 +39,20 @@ static class Schedule
 
     static int[] Covering(int[][] periods, double minute) => periods.FirstOrDefault(period => minute >= period[0] && minute < period[1]);
 
-    static string Reopening(Rules rules, DateTime local, double playedMinutes, long lockedSeconds)
+    /// <summary>When the PC opens by itself, looking from a moment to the end of tomorrow. Says nothing when neither day has a time.</summary>
+    static (bool Today, string Text) Reopening(Rules rules, DateTime local, DateTime from, double playedMinutes)
     {
-        var from = local.AddSeconds(lockedSeconds);
-        if (from.Date != local.Date) return AgentText.T.SeeTomorrow;
-        var day = PlanFor(rules, local);
-        var next = day.Study.Concat(playedMinutes < day.Max ? day.Play : [])
-            .Where(period => period[0] > from.TimeOfDay.TotalMinutes).OrderBy(period => period[0]).FirstOrDefault();
-        return next == null ? AgentText.T.SeeTomorrow : AgentText.T.ReopenAt(TimeSpan.FromMinutes(next[0]).ToString(@"hh\:mm"));
+        for (var date = from.Date; date <= local.Date.AddDays(1); date = date.AddDays(1))
+        {
+            var day = PlanFor(rules, date);
+            var after = date == from.Date ? from.TimeOfDay.TotalMinutes : 0;
+            var canPlay = day.Max > (date == local.Date ? playedMinutes : 0);
+            var next = day.Study.Select(period => (At: Math.Max(period[0], after), Until: period[1], Study: true))
+                .Concat(canPlay ? day.Play.Select(period => (At: Math.Max(period[0], after), Until: period[1], Study: false)) : [])
+                .Where(period => period.Until > after).OrderBy(period => period.At).FirstOrDefault();   // at the same minute study comes first, as above
+            if (next.Until > 0) return (date == local.Date, AgentText.T.ReopenAt(TimeSpan.FromMinutes(next.At).ToString(@"hh\:mm"), date > local.Date, next.Study));
+        }
+        return (false, "");
     }
 }
 

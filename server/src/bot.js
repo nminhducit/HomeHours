@@ -1,7 +1,7 @@
 // The Telegram side: reads what a parent writes or taps, does it, and answers.
 
 import { addTime, answerAsk, changeRules, createCode, editRules, getChild, lockNow, showToChild, undo, unlock } from './actions.js';
-import { LANGS, commandList, t } from './i18n.js';
+import { LANGS, commandList, explain, t } from './i18n.js';
 import { applyPlan, plain, understand } from './language.js';
 import { dayReport, daysUsed, duration, weekReport } from './report.js';
 import { clock, dayOfWeek, formatPeriods, localClock, localDate, planFor } from './rules.js';
@@ -65,7 +65,7 @@ async function onText(env, parent, text, now, origin, lang) {
   try {
     const intent = understand(rest, localDate(now, child.offset));
     return intent ? await perform(env, parent, child, intent, now, origin, lang) : { text: `${t(lang).notUnderstood}\n\n${t(lang).help}` };
-  } catch (problem) { return { text: escape(problem.message) }; }
+  } catch (problem) { return { text: escape(explain(problem, lang)) }; }
 }
 
 // A name in the sentence decides. "Mai" is also "tomorrow", so a name counts only as it is written.
@@ -164,7 +164,7 @@ export function describeSchedule(child, now, lang = 'vi') {
   for (let from = 0; from < 7;) { // equal days in a row become one line
     let to = from;
     while (to < 6 && text(rules.days[to + 1]) === text(rules.days[from])) to++;
-    lines.push(`<b>${from === to ? days[from] : `${days[from]} ${m.rangeTo} ${days[to].toLowerCase()}`}</b>: ${text(rules.days[from])}`);
+    lines.push(`<b>${from === to ? days[from] : m.dayRange(days[from], days[to])}</b>: ${text(rules.days[from])}`);
     from = to + 1;
   }
   const today = localDate(now, child.offset);

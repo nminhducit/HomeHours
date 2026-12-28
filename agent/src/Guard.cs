@@ -53,7 +53,7 @@ interface ICompanion
     bool Connected { get; }
     string App { get; }
     string Page { get; }        // page title, for the filtered browsers only
-    void Show(string mode, int minutesLeft, string reason);
+    void Show(Verdict verdict);
     void Say(string text);
     IEnumerable<AskRow> TakeAsks();
 }
@@ -114,7 +114,7 @@ sealed class Guard(IMachine machine, ICompanion companion, Journal journal, Trus
         JudgePrograms(seat, child, study, now);
         KeepCompanion(seat, now);
         foreach (var ask in companion.TakeAsks()) TakeAsk(seat, ask, now);
-        companion.Show(verdict.Mode.ToString(), (int)Math.Ceiling(verdict.MinutesLeft), verdict.Reason);
+        companion.Show(verdict);
         if (verdict.Mode == Mode.Locked) LockSoon(seat, verdict, now);
     }
 
@@ -128,9 +128,10 @@ sealed class Guard(IMachine machine, ICompanion companion, Journal journal, Trus
         else if (machine.IsAdministrator(seat.Sid)) journal.AddEvent(null, now, "admin_signin", seat.Account);
     }
 
-    string Danger(Rules rules) =>
-        SafeMode ? AgentText.T.SafeMode
-        : !NetworkOk && !rules.AllowVpn ? AgentText.T.VpnDanger
+    // Extra time does not open the PC in these two states, so the lock screen does not offer to ask for it.
+    Verdict Danger(Rules rules) =>
+        SafeMode ? new Verdict(Mode.Locked, 0, AgentText.T.SafeMode, AgentText.T.SafeModeFix, canAsk: false)
+        : !NetworkOk && !rules.AllowVpn ? new Verdict(Mode.Locked, 0, AgentText.T.Vpn, AgentText.T.VpnFix, canAsk: false)
         : null;
 
     void CutVpn(Child child, long now)
@@ -241,8 +242,7 @@ sealed class Guard(IMachine machine, ICompanion companion, Journal journal, Trus
     {
         if (!Tell($"asked:{ask.Kind}:{ask.Site}", now, 60)) { companion.Say(AgentText.T.AskedAlready); return; }
         ask.Sid = seat.Sid;
-        journal.AddAsk(ask);
-        companion.Say(AgentText.T.AskSent);
+        journal.AddAsk(ask);   // the lock screen says so itself, at the click
         if (lockAt != 0) lockAt = now + WaitForParentsSeconds;
     }
 

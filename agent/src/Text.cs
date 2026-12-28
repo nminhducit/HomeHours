@@ -7,18 +7,20 @@ namespace HomeHours;
 /// for the companion in the child's session, over the pipe. Until then it is Vietnamese.</summary>
 sealed class Strings
 {
-    // Lock-screen reasons (Schedule.Decide). Also stored as the "locked" event the parents see.
-    public string LockedByParent, NotYet, SeeTomorrow, SafeMode, VpnDanger;
-    public Func<int, string> PlayedOut;       // played out the day's play minutes
-    public Func<string, string> ReopenAt;     // leading space; takes "hh:mm"
+    // What the child reads avoids "con" and "bạn": the program speaks, not the parents. What the parents read calls the child "con".
+
+    // The lock screen: a title without a full stop, then what comes next. The title also goes into the "locked" event the parents see.
+    public string LockedByParent, PlayedOut, NotYet, DoneToday, SafeMode, SafeModeFix, Vpn, VpnFix;
+    public Func<string, bool, bool, string> ReopenAt;   // "hh:mm", tomorrow, for studying
 
     // Toasts the service sends the child (Guard).
-    public string StudyBrowsers, FilterBrowsers, BrowserNotFiltered, AskedAlready, AskSent, UnknownApp;
+    public string StudyBrowsers, FilterBrowsers, BrowserNotFiltered, AskedAlready, UnknownApp;
     public Func<int, string> WarnLock, WarnStudy;
     public Func<string, string> Bypass, Refused, ClosedStudy, UnknownClosed;
 
     // The companion's own UI (Cover.xaml, Toast.xaml, the desktop label).
-    public string HomeScreen, CoverStill, CoverWhy, CoverSent, Close;
+    public string HomeScreen, CoverNote, CoverWhy, AskSent, Close;
+    public string[] CoverReasons;             // three, one per button
     public Func<int, string> CoverAsk;        // 15/30 -> minutes, 60 -> one hour
 
     // Weak-spot checks (Agent.TakeCare) the parents read on the web page.
@@ -37,36 +39,38 @@ static class AgentText
 
     public static readonly Strings Vi = new()
     {
-        LockedByParent = "Bố mẹ đã khoá máy.",
-        NotYet = "Chưa tới giờ dùng máy.",
-        SeeTomorrow = " Hẹn con ngày mai.",
-        SafeMode = "Máy đang ở chế độ Safe Mode. Con khởi động lại máy bình thường nhé.",
-        VpnDanger = "Máy đang đi qua VPN hoặc mạng lạ. Con tắt VPN đi để dùng tiếp nhé.",
-        PlayedOut = max => $"Con đã dùng hết {max} phút chơi hôm nay.",
-        ReopenAt = time => $" Máy mở lại lúc {time}.",
+        LockedByParent = "Bố mẹ đã khoá máy",
+        PlayedOut = "Hết giờ chơi hôm nay",
+        NotYet = "Chưa tới giờ dùng máy",
+        DoneToday = "Hết giờ dùng máy hôm nay",
+        SafeMode = "Máy đang ở Safe Mode",
+        SafeModeFix = "Khởi động lại máy như bình thường để dùng tiếp.",
+        Vpn = "Máy đang dùng VPN hoặc mạng lạ",
+        VpnFix = "Tắt VPN để dùng tiếp, hoặc nhờ bố mẹ mở giúp.",
+        ReopenAt = (time, tomorrow, study) => $"Máy mở lại lúc {time}{(tomorrow ? " ngày mai" : "")}{(study ? " để học" : "")}.",
 
-        StudyBrowsers = "Tới giờ học rồi. Con mở lại trình duyệt để vào các trang học nhé.",
-        FilterBrowsers = "Trình duyệt vừa được bật bộ lọc. Con mở lại nhé.",
-        BrowserNotFiltered = "Trình duyệt này không lọc được trang xấu. Con dùng Chrome hoặc Edge nhé.",
-        AskedAlready = "Con vừa hỏi rồi, chờ bố mẹ trả lời nhé.",
-        AskSent = "Đã gửi cho bố mẹ.",
+        StudyBrowsers = "Tới giờ học rồi. Mở lại trình duyệt để vào các trang học nhé.",
+        FilterBrowsers = "Trình duyệt vừa được bật bộ lọc. Mở lại để dùng tiếp nhé.",
+        BrowserNotFiltered = "Trình duyệt này không lọc được trang xấu. Dùng Chrome hoặc Edge nhé.",
+        AskedAlready = "Vừa gửi rồi, một phút nữa mới gửi lại được nhé.",   // also right when the answer is there already
         UnknownApp = "(không rõ)",
-        WarnLock = minutes => $"Còn {minutes} phút nữa máy khoá. Con lưu bài nhé.",
+        WarnLock = minutes => $"Còn {minutes} phút nữa máy khoá. Lưu bài nhé.",
         WarnStudy = minutes => $"Còn {minutes} phút nữa tới giờ học. Game sẽ đóng, trình duyệt chỉ mở trang học.",
         Bypass = name => $"{name} không dùng được trên máy này.",
         Refused = name => $"{name} hiện không mở được trên máy này.",
         ClosedStudy = name => $"Đang giờ học nên {name} đã được đóng.",
-        UnknownClosed = name => $"{name} chưa mở được trên máy này, con chờ một chút nhé.",
+        UnknownClosed = name => $"{name} chưa mở được trên máy này, chờ một chút nhé.",
 
         HomeScreen = "Màn hình chính",
-        CoverStill = "Bài con đang làm vẫn còn nguyên. Một lát nữa máy sẽ về màn hình đăng nhập.",
-        CoverWhy = "Cần thêm giờ? Nói với bố mẹ lý do",
-        CoverSent = "Đã gửi cho bố mẹ. Được cho thêm thì màn hình này tự mở.",
-        Close = "Đóng",
+        CoverNote = "Bài đang làm vẫn còn nguyên. Lát nữa máy sẽ về màn hình đăng nhập.",
+        CoverWhy = "Cần thêm giờ? Chọn hoặc gõ lý do, không bắt buộc.",
+        CoverReasons = ["Làm bài tập", "Học online", "Chơi nốt ván này"],
         CoverAsk = n => n < 60 ? $"Xin {n} phút" : "Xin 1 giờ",
+        AskSent = "Đã gửi cho bố mẹ. Nếu được thêm giờ, màn hình này sẽ tự tắt.",
+        Close = "Đóng",
 
-        NoPassword = name => $"Tài khoản quản trị \"{name}\" chưa có mật khẩu. Con đăng nhập vào đó là gỡ được HomeHours.",
-        Unwatched = name => $"Tài khoản \"{name}\" không được trông. Con đăng nhập vào đó thì không có giới hạn nào.",
+        NoPassword = name => $"Tài khoản quản trị \"{name}\" chưa có mật khẩu. Con đăng nhập vào đó thì không bị giới hạn gì. Đặt mật khẩu cho nó trong Cài đặt Windows.",
+        Unwatched = name => $"HomeHours chưa quản lý tài khoản \"{name}\". Con đăng nhập được vào đó thì không bị giới hạn gì.",
 
         Drift = off => off < 7200 ? $"{off / 60} phút" : off < 172800 ? $"{off / 3600} giờ" : $"{off / 86400} ngày",
         Gap = (mins, safe) => $"khoảng {mins} phút{(safe ? ", ở Safe Mode" : "")}",
@@ -74,19 +78,20 @@ static class AgentText
 
     public static readonly Strings En = new()
     {
-        LockedByParent = "Your parents locked the PC.",
-        NotYet = "It's not time to use the PC yet.",
-        SeeTomorrow = " See you tomorrow.",
-        SafeMode = "The PC is in Safe Mode. Please restart it normally.",
-        VpnDanger = "The PC is on a VPN or an unknown network. Turn the VPN off to keep using it.",
-        PlayedOut = max => $"You've used up all {max} play minutes for today.",
-        ReopenAt = time => $" The PC reopens at {time}.",
+        LockedByParent = "Your parents locked the PC",
+        PlayedOut = "Play time is over for today",
+        NotYet = "It's not PC time yet",
+        DoneToday = "PC time is over for today",
+        SafeMode = "The PC is in Safe Mode",
+        SafeModeFix = "Restart it normally to keep using it.",
+        Vpn = "VPN or unknown network",
+        VpnFix = "Turn the VPN off, or ask your parents to allow this network.",
+        ReopenAt = (time, tomorrow, study) => $"It opens again at {time}{(tomorrow ? " tomorrow" : "")}{(study ? " for studying" : "")}.",
 
         StudyBrowsers = "Study time has started. Reopen your browser to visit study sites.",
         FilterBrowsers = "The browser filter just turned on. Please reopen the browser.",
         BrowserNotFiltered = "This browser can't filter bad sites. Please use Chrome or Edge.",
-        AskedAlready = "You just asked - wait for your parents to reply.",
-        AskSent = "Sent to your parents.",
+        AskedAlready = "Just sent. You can send again in a minute.",
         UnknownApp = "(unknown)",
         WarnLock = minutes => $"{minutes} min until the PC locks. Save your work.",
         WarnStudy = minutes => $"{minutes} min until study time. Games will close and the browser will open study sites only.",
@@ -96,14 +101,15 @@ static class AgentText
         UnknownClosed = name => $"{name} can't open on this PC yet - hang on a moment.",
 
         HomeScreen = "Home screen",
-        CoverStill = "Your work is still there. In a moment the PC will return to the sign-in screen.",
-        CoverWhy = "Need more time? Tell your parents why",
-        CoverSent = "Sent to your parents. If they grant more time, this screen opens by itself.",
+        CoverNote = "Your work is still there. In a moment the PC returns to the sign-in screen.",
+        CoverWhy = "Need more time? Pick or type a reason, if you like.",
+        CoverReasons = ["Homework", "Online class", "Finish this round"],
+        CoverAsk = n => n < 60 ? $"Ask for {n} min" : "Ask for 1 hour",
+        AskSent = "Sent to your parents. If they give more time, this screen closes by itself.",
         Close = "Close",
-        CoverAsk = n => n < 60 ? $"Ask {n} min" : "Ask 1 hour",
 
-        NoPassword = name => $"Administrator account \"{name}\" has no password. Your child can sign in there and remove HomeHours.",
-        Unwatched = name => $"Account \"{name}\" isn't watched. Your child can sign in there with no limits.",
+        NoPassword = name => $"Administrator account \"{name}\" has no password. If your child signs in there, nothing is limited. Set a password for it in Windows Settings.",
+        Unwatched = name => $"HomeHours doesn't manage account \"{name}\". If your child can sign in there, nothing is limited.",
 
         Drift = off => off < 7200 ? $"{off / 60} min" : off < 172800 ? $"{off / 3600}h" : $"{off / 86400} days",
         Gap = (mins, safe) => $"about {mins} min{(safe ? ", in Safe Mode" : "")}",

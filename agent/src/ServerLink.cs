@@ -51,7 +51,7 @@ sealed class ServerLink(AgentState state, Guard guard, ICompanion companion, Jou
         using var response = http.SendAsync(request).GetAwaiter().GetResult();
         var text = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
         if (response.IsSuccessStatusCode) return Json.Read<T>(text);
-        var error = text.StartsWith("{") ? Json.Read<Dictionary<string, object>>(text)["error"] : $"Máy chủ trả lời {(int)response.StatusCode}";
+        var error = text.StartsWith("{") ? Json.Read<Dictionary<string, object>>(text)["error"] : $"Máy chủ báo lỗi {(int)response.StatusCode}. The server answered with error {(int)response.StatusCode}.";
         throw new HttpRequestException(error.ToString());
     }
 
@@ -149,19 +149,19 @@ sealed class ServerLink(AgentState state, Guard guard, ICompanion companion, Jou
         return answer.Length > question.Count + 4 && answer[7] > 0 && answer.Skip(answer.Length - 4).All(part => part == 0);   // blocked names answer 0.0.0.0
     }
 
-    /// <summary>Replaces this program with a newer one. Windows restarts the service when it ends without saying so.</summary>
-    public void Update(Release latest)
+    /// <summary>Replaces this program with a newer one. True when that is done: this one then has to end.</summary>
+    public bool Update(Release latest)
     {
-        if (latest?.Version == null || new Version(latest.Version) <= new Version(Program.Version)) return;
+        if (latest?.Version == null || new Version(latest.Version) <= new Version(Program.Version)) return false;
         var bytes = http.GetByteArrayAsync($"{state.Server}/HomeHours.exe").GetAwaiter().GetResult();
         using (var sha = SHA256.Create())
-            if (BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant() != latest.Hash) return;   // half a download, or not what was announced
+            if (BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant() != latest.Hash) return false;   // half a download, or not what was announced
         var current = Assembly.GetExecutingAssembly().Location;
         File.WriteAllBytes(current + ".new", bytes);
         File.Delete(current + ".old");
         File.Move(current, current + ".old");   // a running program can be renamed, not overwritten
         File.Move(current + ".new", current);
         lock (gate) journal.AddEvent(null, clock.Now, "updated", latest.Version);
-        Environment.Exit(1);
+        return true;
     }
 }

@@ -28,7 +28,7 @@ body{margin:0;background:var(--bg);color:var(--ink);
 h1,h2,h3,p{margin:0;font-weight:600}
 p{font-weight:400}
 a{color:var(--link);text-decoration:none}
-img{max-width:100%;display:block}
+img{max-width:100%;height:auto;display:block}
 .wrap{max-width:var(--maxw);margin-inline:auto;padding-inline:22px}
 .narrow{max-width:var(--text)}
 .en,.vi{display:none}
@@ -127,6 +127,7 @@ figcaption span{display:block;color:var(--sub);font-weight:400;font-size:15px;ma
 /* Deploy */
 .steps{max-width:720px;margin:0 auto;display:grid;gap:18px}
 .step{display:flex;gap:18px;align-items:flex-start;text-align:left}
+.step,.step>div:last-child{min-width:0} /* the commands scroll in their own box, the page does not */
 .step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-size:15px;font-weight:600;display:grid;place-items:center;margin-top:1px}
 .step h3{font-size:19px;letter-spacing:-.01em}
 .step p{color:var(--sub);font-size:16.5px;margin-top:3px;line-height:1.45}
@@ -327,14 +328,14 @@ footer{background:var(--bg2);color:var(--sub);font-size:13px;line-height:1.5;pad
       <div class="intro">
         <p class="kick"><span class="en">Get started</span><span class="vi">Bắt đầu</span></p>
         <h2><span class="en">Yours in ~10 minutes.</span><span class="vi">Có ngay trong ~10 phút.</span></h2>
-        <p><span class="en">Two free accounts and one command. No credit card.</span><span class="vi">Hai tài khoản miễn phí và một câu lệnh. Không cần thẻ.</span></p>
+        <p><span class="en">Two free accounts, two free tools, one command. No credit card.</span><span class="vi">Hai tài khoản miễn phí, hai công cụ miễn phí, một câu lệnh. Không cần thẻ.</span></p>
       </div>
       <div class="steps">
         <div class="step">
           <div class="n">1</div>
           <div>
             <h3><span class="en">Create the free accounts</span><span class="vi">Tạo tài khoản miễn phí</span></h3>
-            <p><span class="en">A Cloudflare account, and a Telegram bot via @BotFather.</span><span class="vi">Một tài khoản Cloudflare, và một bot Telegram qua @BotFather.</span></p>
+            <p><span class="en">A Cloudflare account, and a Telegram bot via @BotFather. On your PC: Node.js and Build Tools for Visual Studio (.NET desktop build tools).</span><span class="vi">Một tài khoản Cloudflare, và một bot Telegram qua @BotFather. Trên máy của bạn: Node.js và Build Tools for Visual Studio (.NET desktop build tools).</span></p>
           </div>
         </div>
         <div class="step">

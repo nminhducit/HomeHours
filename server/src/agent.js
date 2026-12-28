@@ -13,12 +13,13 @@ const clean = (text, length = 150) => String(text ?? '').replace(/[\u0000-\u001f
 
 export async function pair(request, env, now) {
   const body = await request.json();
-  if (!Array.isArray(body.accounts) || !body.accounts.length || body.accounts.length > 10) return json({ error: 'Chưa chọn tài khoản của con' }, 400);
-  if (!await takeCode(env, 'pair', body.code, now)) return json({ error: 'Mã không đúng hoặc đã hết hạn. Nhắn "thêm máy" cho bot để lấy mã mới.' }, 404);
+  const m = t(await getValue(env.DB, 'lang'));
+  if (!Array.isArray(body.accounts) || !body.accounts.length || body.accounts.length > 10) return json({ error: m.errors.noAccount() }, 400);
+  if (!await takeCode(env, 'pair', body.code, now)) return json({ error: m.errors.badCode() }, 404);
 
   const secret = newSecret();
   const removeKey = newCode(8);
-  const pc = clean(body.pc, 40) || 'Máy tính';
+  const pc = clean(body.pc, 40) || m.defaultPc;
   const { id } = await one(env.DB, 'INSERT INTO device (name, secret_hash, remove_key, added, seen, offset, version) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id',
     pc, await hash(secret), removeKey, now, now, Number(body.offset) || 0, clean(body.version, 20));
   const children = [];
@@ -27,8 +28,7 @@ export async function pair(request, env, now) {
     await run(env.DB, 'INSERT INTO child (device, sid, name, rules) VALUES (?, ?, ?, ?)', id, account.sid, clean(account.name, 40), JSON.stringify(rules));
     children.push({ sid: account.sid, rev: 1, rules });
   }
-  const lang = await getValue(env.DB, 'lang') ?? 'vi';
-  await tellParents(env, t(lang).paired(escape(pc), escape(body.accounts.map((a) => clean(a.name, 40)).join(', ')), removeKey));
+  await tellParents(env, m.paired(escape(pc), escape(body.accounts.map((a) => clean(a.name, 40)).join(', ')), removeKey));
   return json({ device: id, secret, removeHash: await hash(removeKey), children, now });
 }
 

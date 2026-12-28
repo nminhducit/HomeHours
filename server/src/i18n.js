@@ -25,7 +25,8 @@ const vi = {
 • <i>mai cho chơi từ 14h đến 17h</i>, <i>mai con được nghỉ</i>
 • <i>tối đa 90 phút cuối tuần</i>
 • <i>nhắn con: xuống ăn cơm nhé</i> (hiện trên màn hình của con)
-• <i>excel</i>, <i>thêm máy</i>, <i>kiểm tra máy</i>`,
+• <i>excel</i>, <i>thêm máy</i>, <i>kiểm tra máy</i>
+• /moi mời người cùng quản lý, /lang đổi ngôn ngữ`,
 
   // ----- perform (confirmations) -----
   noChange: (name) => `${name}: vốn đã như vậy, không có gì thay đổi.`,
@@ -35,7 +36,7 @@ const vi = {
   okExtra: (m) => `thêm ${m} phút, không trừ vào giờ chơi.`,
   okLock: 'khoá máy tới hết hôm nay.',
   okUnlock: 'mở khoá, chạy theo lịch bình thường.',
-  okSay: (name, text) => `💬 Sẽ hiện trên màn hình của ${name}: “${text}”`,
+  okSay: (name, text) => `💬 Sẽ hiện trên màn hình của ${name}: "${text}"`,
   okBlock: (what) => `chặn ${what}.`,
   okUnblock: (what) => `bỏ chặn ${what}. Trong giờ học vẫn chỉ mở được trang học.`,
   okCloseInStudy: (what) => `${what} không dùng được trong giờ học.`,
@@ -64,7 +65,7 @@ const vi = {
 
   // ----- schedule -----
   days: ['Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy', 'Chủ nhật'],
-  rangeTo: 'đến',
+  dayRange: (from, to) => `${from} đến ${to.toLowerCase()}`,
   schedLine: (study, play, max) => `học ${study}; chơi ${play}, tối đa ${max} phút`,
   schedNone: 'không',
   schedTitle: (name) => `📅 Lịch của <b>${name}</b>`,
@@ -139,15 +140,39 @@ const vi = {
   outcomeNo: 'không',
   outcomeMin: (m) => `cho ${m} phút`,
   outcomeAllow: 'cho phép',
-  forChildTime: (yes, mins) => yes ? `Bố mẹ cho con thêm ${mins} phút.` : 'Bố mẹ chưa cho thêm giờ lần này.',
-  forChildSite: (yes, site) => yes ? `Con mở lại ${site} được rồi.` : `Bố mẹ chưa cho mở ${site}.`,
-  forChildApp: (yes, name) => yes ? `Con mở lại ${name} được rồi.` : `Bố mẹ không cho dùng ${name}.`,
+  forChildTime: (yes, mins) => yes ? `Bố mẹ đã cho thêm ${mins} phút.` : 'Bố mẹ chưa cho thêm giờ lần này.',
+  forChildSite: (yes, site) => yes ? `Mở lại ${site} được rồi.` : `Bố mẹ chưa cho mở ${site}.`,
+  forChildApp: (yes, name) => yes ? `Mở lại ${name} được rồi.` : `Bố mẹ không cho dùng ${name}.`,
 
   // ----- messages triggered by the PC -----
   paired: (pc, names, removeKey) => `✅ Đã kết nối máy <b>${pc}</b> của <b>${names}</b>.\n`
     + `Giờ học, giờ chơi đang theo mẫu có sẵn. Nhắn "lịch" để xem và sửa.\n\nMã gỡ cài đặt: <code>${removeKey}</code>. Chỉ cần khi muốn gỡ HomeHours khỏi máy này.`,
   opened: (name, clk) => `👋 <b>${name}</b> vừa mở máy lúc ${clk}.`,
   netTrustBtn: 'Mạng này bình thường, mở lại',
+  defaultPc: 'Máy tính',
+
+  // ----- new versions of HomeHours -----
+  updated: (version, notes) => `⬆️ HomeHours đã lên bản <b>${version}</b>. Máy của con tự lên theo trong vài phút, hoặc khi được bật lại.\n<a href="${notes}">Có gì mới</a>`,
+  newVersion: (version, running, zip, notes) => `🆕 Đã có HomeHours <b>${version}</b>, nhà bạn đang dùng ${running}.\n\nĐể lên bản mới:\n1. Trên máy tính, tải <a href="${zip}">bộ cài ${version}</a> rồi giải nén.\n`
+    + `2. Mở thư mục <b>server</b>, bấm đúp <b>setup.cmd</b>.\n3. Khi được hỏi, tạo chìa khoá tự cập nhật. Từ lần sau HomeHours tự lên bản mới.\n\nLịch, nhật ký và các máy đã kết nối giữ nguyên. <a href="${notes}">Có gì mới</a>`,
+
+  // ----- what can be wrong with what someone typed or tapped (see Problem below) -----
+  errors: {
+    badPeriod: (text) => `"${text}" chưa đúng, viết như 19:00-21:00`,
+    manyPeriods: () => 'Quá nhiều khung giờ trong một ngày',
+    periodOrder: (from, to) => `Khung ${from}-${to}: giờ kết thúc phải sau giờ bắt đầu và không quá 24:00`,
+    badMax: () => 'Số phút chơi tối đa phải từ 0 đến 1440',
+    badDay: () => 'Ngày chưa đúng',
+    badSite: (text) => `"${text}" không giống địa chỉ trang web, viết như olm.vn`,
+    badApp: (text) => `"${text}" không giống tên chương trình`,
+    gone: () => 'Không còn tài khoản này',
+    busy: () => 'Hai người đang sửa cùng lúc, thử lại nhé',
+    notSelf: () => 'Không tự gỡ mình được',
+    signIn: () => 'Phiên đã hết. Mở lại từ Telegram nhé.',
+    notInvited: () => 'Bạn chưa được mời vào nhóm quản lý, hoặc liên kết đã hết hạn.',
+    noAccount: () => 'Chưa chọn tài khoản của con',
+    badCode: () => 'Mã không đúng hoặc đã hết hạn. Nhắn "thêm máy" cho bot để lấy mã mới.',
+  },
 
   // ----- events (how each thing a PC reports reads in the log and alerts) -----
   events: {
@@ -192,19 +217,22 @@ const en = {
   hi: (name) => `Hi ${name}.`,
   invitedAdded: "You've been added to the management group.",
   pairNext: "The next step is to connect your child's PC.",
-  notUnderstood: "I didn't understand that.",
-  help: `Tap <b>Manage</b> (the menu button) to open the management page for schedules, blocking and more. Or use these commands:
+  notUnderstood: "I didn't understand that. In English I only know the commands below.",
+  help: `Tap <b>Manage</b> (the menu button) to open the management page: schedules, blocking, a message to your child and more. Or use these commands:
 
 • /menu - what your child is doing now
 • /add 30 - give 30 more minutes
-• /lock - lock now, /unlock
+• /lock - lock the PC now
+• /unlock - unlock it
+• /undo - undo the last change
 • /today, /week - reports
-• /schedule - view school &amp; play hours
+• /schedule - view study &amp; play hours
 • /web - open the management page
 • /sheet - export the log to a spreadsheet
 • /pair - connect a PC
 • /invite - add another parent
-• /checks - your child's PC weak spots`,
+• /checks - weak spots of your child's PC
+• /lang - change the language`,
 
   // ----- perform (confirmations) -----
   noChange: (name) => `${name}: already set that way - nothing changed.`,
@@ -214,7 +242,7 @@ const en = {
   okExtra: (m) => `added ${m} min, not counted against play time.`,
   okLock: 'locked for the rest of today.',
   okUnlock: 'unlocked - back to the normal schedule.',
-  okSay: (name, text) => `💬 Will show on ${name}'s screen: “${text}”`,
+  okSay: (name, text) => `💬 Will show on ${name}'s screen: "${text}"`,
   okBlock: (what) => `blocked ${what}.`,
   okUnblock: (what) => `unblocked ${what}. During study time only study sites stay open.`,
   okCloseInStudy: (what) => `${what} can't be used during study time.`,
@@ -243,11 +271,11 @@ const en = {
 
   // ----- schedule -----
   days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-  rangeTo: 'to',
+  dayRange: (from, to) => `${from} to ${to}`,
   schedLine: (study, play, max) => `study ${study}; play ${play}, up to ${max} min`,
   schedNone: 'none',
   schedTitle: (name) => `📅 <b>${name}</b>'s schedule`,
-  schedSpecial: (d, mo) => `Only ${d}/${mo}`,
+  schedSpecial: (d, mo) => `${d}/${mo} only`,
   editSchedBtn: 'Edit schedule',
 
   // ----- checks -----
@@ -318,7 +346,7 @@ const en = {
   outcomeNo: 'no',
   outcomeMin: (m) => `${m} min`,
   outcomeAllow: 'allowed',
-  forChildTime: (yes, mins) => yes ? `Your parents gave you ${mins} more min.` : "Your parents didn't add time this time.",
+  forChildTime: (yes, mins) => yes ? `Your parents gave you ${mins} more minutes.` : "Your parents didn't add more time for now.",
   forChildSite: (yes, site) => yes ? `You can open ${site} again now.` : `Your parents didn't allow ${site}.`,
   forChildApp: (yes, name) => yes ? `You can open ${name} again now.` : `Your parents don't allow ${name}.`,
 
@@ -327,6 +355,30 @@ const en = {
     + `Study and play hours use the default template. Send "/schedule" to view and edit.\n\nUninstall key: <code>${removeKey}</code>. You only need it to remove HomeHours from this PC.`,
   opened: (name, clk) => `👋 <b>${name}</b> just turned on the PC at ${clk}.`,
   netTrustBtn: 'This network is fine, allow it',
+  defaultPc: 'PC',
+
+  // ----- new versions of HomeHours -----
+  updated: (version, notes) => `⬆️ HomeHours is now version <b>${version}</b>. Your child's PC follows within a few minutes, or when it is next turned on.\n<a href="${notes}">What's new</a>`,
+  newVersion: (version, running, zip, notes) => `🆕 HomeHours <b>${version}</b> is out, you have ${running}.\n\nTo get it:\n1. On a computer, download <a href="${zip}">HomeHours ${version}</a> and unzip it.\n`
+    + `2. Open the <b>server</b> folder and double-click <b>setup.cmd</b>.\n3. When it asks, create the update key. From then on HomeHours updates itself.\n\nSchedules, logs and connected PCs stay as they are. <a href="${notes}">What's new</a>`,
+
+  // ----- what can be wrong with what someone typed or tapped -----
+  errors: {
+    badPeriod: (text) => `"${text}" isn't right, write it like 19:00-21:00`,
+    manyPeriods: () => 'Too many time windows in one day',
+    periodOrder: (from, to) => `Window ${from}-${to}: the end must be after the start, and 24:00 at the latest`,
+    badMax: () => 'The play limit must be between 0 and 1440 minutes',
+    badDay: () => "That date isn't right",
+    badSite: (text) => `"${text}" doesn't look like a website address, write it like khanacademy.org`,
+    badApp: (text) => `"${text}" doesn't look like a program name`,
+    gone: () => 'That account is gone',
+    busy: () => 'Two people are editing at once, try again',
+    notSelf: () => "You can't remove yourself",
+    signIn: () => 'You have been signed out. Open it again from Telegram.',
+    notInvited: () => "You haven't been invited to manage this family, or the link has expired.",
+    noAccount: () => "No child's account was chosen",
+    badCode: () => 'That code is wrong or has expired. Send /pair to the bot to get a new one.',
+  },
 
   // ----- events -----
   events: {
@@ -364,6 +416,10 @@ const en = {
 const dicts = { vi, en };
 export const LANGS = ['vi', 'en'];
 export const t = (lang) => dicts[lang] ?? vi;
+
+// Something the parent has to put right, thrown where the family's language is not known: a key of errors above.
+export class Problem extends Error { constructor(key, ...details) { super(key); this.details = details; } }
+export const explain = (error, lang) => (error instanceof Problem ? t(lang).errors[error.message](...error.details) : error.message);
 
 // Telegram's slash-command menu, per language. English names are aliases that bot.js expands to the
 // same Vietnamese sentences the parser understands.

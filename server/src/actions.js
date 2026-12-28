@@ -1,6 +1,6 @@
 // Everything a parent can do. The bot and the web page both come through here, so they cannot disagree.
 
-import { t } from './i18n.js';
+import { Problem, t } from './i18n.js';
 import { applyEdit, endOfDay } from './rules.js';
 import { newCode, one, run } from './store.js';
 import { edit as editMessage, escape } from './telegram.js';
@@ -12,7 +12,7 @@ export const getChild = (env, id) =>
 export async function changeRules(env, childId, now, change) {
   for (let attempt = 0; attempt < 3; attempt++) {
     const child = await one(env.DB, 'SELECT rules, rev FROM child WHERE id = ?', childId);
-    if (!child) throw new Error('Không còn tài khoản này');
+    if (!child) throw new Problem('gone');
     const rules = JSON.parse(child.rules);
     change(rules);
     const after = JSON.stringify(rules);
@@ -21,7 +21,7 @@ export async function changeRules(env, childId, now, change) {
     if (!written.meta.changes) continue; // the other parent was faster: start again from their version
     return (await run(env.DB, 'INSERT INTO undo (child, rules, at) VALUES (?, ?, ?)', childId, child.rules, now)).meta.last_row_id;
   }
-  throw new Error('Hai người đang sửa cùng lúc, thử lại nhé');
+  throw new Problem('busy');
 }
 
 export const editRules = (env, childId, now, edit) => changeRules(env, childId, now, (rules) => applyEdit(rules, edit));

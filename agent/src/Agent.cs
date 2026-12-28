@@ -60,10 +60,12 @@ sealed class Agent
         Loop("server", 0, () =>
         {
             if (clock.Now >= nextCare) { nextCare = clock.Now + 60; TakeCare(); }
-            try { server.CheckSites(); server.Update(server.Sync()); }
+            var updated = false;
+            try { server.CheckSites(); updated = server.Update(server.Sync()); }
             finally
             {
                 Save();
+                if (updated) Environment.Exit(1);   // Windows starts the service again when it ends without saying so
                 WaitHandle.WaitAny([stopping, hurry], Guard.ActiveSid != null ? 15000 : 60000);
                 stopping.WaitOne(1500);   // several reasons to hurry become one call
             }
@@ -160,6 +162,7 @@ sealed class GuardService : ServiceBase
     protected override void OnStart(string[] args)
     {
         Installer.LockService();   // only SYSTEM may stop or remove it; also locks down an older install after it updates
+        Installer.ShowVersion();
         var companion = new CompanionLink();
         agent = new Agent(Folder, state => new WindowsMachine(Assembly.GetExecutingAssembly().Location, state.DialUp), companion);
         companion.Listen();

@@ -20,7 +20,7 @@ using Forms = System.Windows.Forms;
 namespace HomeHours;
 
 /// <summary>What the service tells the companion: the state of things, or a sentence to show.</summary>
-public sealed class ToCompanion { public string Mode, Reason, Say, Lang; public int Left; }
+public sealed class ToCompanion { public string Mode, Reason, Detail, Say, Lang; public int Left; public bool CanAsk; }
 
 /// <summary>What the companion tells the service: the window in front, or a question for the parents.</summary>
 public sealed class FromCompanion { public string App, Page; public AskRow Ask; }
@@ -76,7 +76,7 @@ sealed class CompanionLink : ICompanion
     static string Clean(string text) { text = Regex.Replace(text ?? "", @"[\x00-\x1f]", " ").Trim(); return text.Length > 150 ? text.Substring(0, 150) : text; }
 
     public IEnumerable<AskRow> TakeAsks() { lock (asks) { var all = asks.ToList(); asks.Clear(); return all; } }
-    public void Show(string mode, int minutesLeft, string reason) => Send(new ToCompanion { Mode = mode, Left = minutesLeft, Reason = reason });
+    public void Show(Verdict verdict) => Send(new ToCompanion { Mode = verdict.Mode.ToString(), Left = (int)Math.Ceiling(verdict.MinutesLeft), Reason = verdict.Reason, Detail = verdict.Detail, CanAsk = verdict.CanAsk });
     public void Say(string text) => Send(new ToCompanion { Say = text });
 
     void Send(ToCompanion message)
@@ -93,9 +93,10 @@ sealed class CompanionLink : ICompanion
 /// <summary>Runs in the child's session: the clock by the taskbar, the lock screen, short messages, and questions to the parents.</summary>
 static class Companion
 {
-    static NamedPipeClientStream pipe;
-    static readonly List<Window> covers = [];
+    internal static NamedPipeClientStream pipe;
+    internal static readonly List<Window> covers = [];
     static Window cover;
+    internal static T Find<T>(string name) where T : class => (T)cover.FindName(name);
 
     public static int Run()
     {
@@ -160,13 +161,27 @@ static class Companion
         return Regex.Replace(title, @"( and \d+ more pages?| và \d+ trang khác)?( - [^-]*)? - Microsoft\W*Edge$", "");
     }
 
-    static void ShowState(ToCompanion state)
+    internal static void ShowState(ToCompanion state)
     {
         if (state.Mode != "Locked") { foreach (var window in covers) window.Hide(); return; }
         if (cover == null) CreateCovers();
-        ((TextBlock)cover.FindName("Reason")).Text = state.Reason;
+        if (!cover.IsVisible) CleanCover();
+        Find<TextBlock>("Reason").Text = state.Reason;
+        Find<TextBlock>("Detail").Text = state.Detail;
+        Find<StackPanel>("AskPanel").Visibility = state.CanAsk ? Visibility.Visible : Visibility.Collapsed;
         foreach (var window in covers) { if (!window.IsVisible) window.Show(); window.Topmost = false; window.Topmost = true; }
     }
+
+    /// <summary>Every lock starts without the last question and its answer, in the language the family uses now.</summary>
+    static void CleanCover()
+    {
+        Find<TextBlock>("Status").Text = Find<TextBox>("Why").Text = "";
+        Find<TextBlock>("Note").Text = AgentText.T.CoverNote;
+        Find<Label>("WhyLabel").Content = AgentText.T.CoverWhy;
+        for (var i = 0; i < AgentText.T.CoverReasons.Length; i++) Find<Button>("Why" + i).Content = AgentText.T.CoverReasons[i];
+        foreach (var minutes in AskMinutes) Find<Button>("Ask" + minutes).Content = AgentText.T.CoverAsk(minutes);
+    }
+    static readonly int[] AskMinutes = [15, 30, 60];
 
     static Window Load(string name)
     {
@@ -175,11 +190,9 @@ static class Companion
     }
 
     // One window per screen covers everything. Only the main one has text.
-    static void CreateCovers()
+    internal static void CreateCovers()
     {
         cover = Load("Cover.xaml");
-        ((TextBlock)cover.FindName("Still")).Text = AgentText.T.CoverStill;
-        ((Label)cover.FindName("WhyLabel")).Content = AgentText.T.CoverWhy;
         var scale = SystemParameters.PrimaryScreenWidth / Forms.Screen.PrimaryScreen.Bounds.Width;   // Windows counts pixels, WPF counts 1/96 inch
         foreach (var screen in Forms.Screen.AllScreens)
         {
@@ -190,23 +203,25 @@ static class Companion
             window.Closing += (_, closing) => closing.Cancel = true;
             covers.Add(window);
         }
-        foreach (var minutes in new[] { 15, 30, 60 })
+        for (var i = 0; i < AgentText.T.CoverReasons.Length; i++)
         {
-            var button = (Button)cover.FindName("Ask" + minutes);
-            button.Content = AgentText.T.CoverAsk(minutes);
-            button.Click += (_, _) =>
-            {
-                AskForTime(minutes, ((TextBox)cover.FindName("Why")).Text);
-                ((TextBlock)cover.FindName("Sent")).Text = AgentText.T.CoverSent;
-            };
+            var reason = Find<Button>("Why" + i);
+            reason.Click += (_, _) => Find<TextBox>("Why").Text = (string)reason.Content;
         }
+        foreach (var minutes in AskMinutes)
+            Find<Button>("Ask" + minutes).Click += (_, _) =>
+            {
+                Send(new FromCompanion { Ask = new AskRow { Kind = "time", Minutes = minutes, Reason = Find<TextBox>("Why").Text } });
+                Find<TextBlock>("Status").Text = AgentText.T.AskSent;
+            };
     }
 
-    static void AskForTime(int minutes, string reason) => Send(new FromCompanion { Ask = new AskRow { Kind = "time", Minutes = minutes, Reason = reason } });
-
     static Window toast;
-    static void ShowToast(string text)
+    internal static void ShowToast(string text)
     {
+        // The lock screen goes back on top every two seconds and covers the toast, so it shows the parents' answer itself.
+        // The toast still comes, for when that answer opened the PC.
+        if (cover?.IsVisible == true) Find<TextBlock>("Status").Text = text;
         toast?.Close();
         var window = toast = Load("Toast.xaml");
         ((TextBlock)window.FindName("Text")).Text = text;

@@ -31,7 +31,7 @@ test('the family picks a language at onboarding, and can switch it later', async
 test('the deploy script connects the bot, and nobody else can', async () => {
   const server = startServer('2026-12-28T17:00');
   assert.equal((await server.request('/connect', { headers: { 'x-claim': 'guess' } })).status, 403);
-  assert.deepEqual(await (await server.request('/connect', { headers: { 'x-claim': 'claim-code' } })).json(), { bot: 'HomeTestBot' });
+  assert.deepEqual(await (await server.request('/connect', { headers: { 'x-claim': 'claim-code' } })).json(), { bot: 'HomeTestBot', updates: null });
   assert.equal(server.telegram.find((call) => call.method === 'setWebhook').url, 'https://hours.test/telegram');
 });
 
@@ -110,7 +110,7 @@ test('the child asks for time: every parent is asked, the first answer counts, t
 
   const answer = await family.sync({ session: { sid: 'S-1', mode: 'play' } });
   assert.equal(family.rules.extraUntil, family.now + 900);
-  assert.equal(answer.notices[0].text, 'Bố mẹ cho con thêm 15 phút.');
+  assert.equal(answer.notices[0].text, 'Bố mẹ đã cho thêm 15 phút.');
   assert.equal((await family.sync({ session: { sid: 'S-1', mode: 'play' }, shown: [answer.notices[0].id] })).notices.length, 0);
 });
 
@@ -229,6 +229,23 @@ test('the web page changes the same rules, and says what is wrong with a bad val
   const refused = await family.web(token, 'POST', 'child/1/rules', { days });
   assert.equal(refused.status, 400);
   assert.match((await refused.json()).error, /giờ kết thúc phải sau giờ bắt đầu/);
+});
+
+test('an English family reads English, also in an answer given on the web page and when something is wrong', async () => {
+  const family = await startFamily('2026-12-28T18:00');
+  await family.taps('setlang:en');
+  const token = await family.signIn(1);
+  const error = async (response) => (await (await response).json()).error;
+  await family.sync({ asks: [{ sid: 'S-1', seq: 1, kind: 'time', minutes: 30 }] });
+  await family.web(token, 'POST', 'ask/1', { answer: '15' });
+  assert.equal((await family.sync({ session: { sid: 'S-1', mode: 'play' } })).notices[0].text, 'Your parents gave you 15 more minutes.');
+  assert.match(family.telegram.findLast((call) => call.method === 'editMessageText').text, /is asking for[\s\S]*✅ Mẹ: 15 min/);
+  assert.match(await error(family.web(token, 'POST', 'ask/1', { answer: '15' })), /already answered/);
+  assert.match(await error(family.web(token, 'POST', 'child/1/rules', { blockedSites: ['facebook'] })), /"facebook" doesn't look like a website/);
+  assert.match(await error(family.web('guess', 'GET', 'home')), /signed out/);
+  assert.match(await error(family.request('/agent/pair', { body: { code: 'ABCDEFGH', accounts: [{ sid: 'S-2', name: 'X' }] } })), /Send \/pair/);
+  assert.match((await family.says('/schedule')).text, /Monday to Friday/);
+  assert.match((await family.says('lock now')).text, /In English I only know the commands below[\s\S]*\/lock/);
 });
 
 test('with two children a name chooses, and the choice is remembered', async () => {

@@ -35,7 +35,7 @@
   <StackPanel Margin="28,24,28,24">
     <StackPanel x:Name="InstallPanel">
       <TextBlock Style="{StaticResource Title}" Text="Kết nối máy này với bố mẹ&#10;Connect this PC to the parents"/>
-      <TextBlock Style="{StaticResource Note}" Margin="0,6,0,0" Text="Làm một lần. Sau đó chỉnh từ xa trong Telegram. Nhật ký ở lại trên Cloudflare của gia đình bạn - không ai khác đọc được.&#10;Do this once. After that, manage it remotely in Telegram. The logs stay on your family's Cloudflare - no one else can read them."/>
+      <TextBlock Style="{StaticResource Note}" Margin="0,6,0,0" Text="Làm một lần. Sau đó chỉnh từ xa trong Telegram. Nhật ký nằm trên Cloudflare của chính gia đình bạn, người làm ra HomeHours không đọc được.&#10;Do this once. After that, manage it remotely in Telegram. The logs stay on your own family's Cloudflare, where the makers of HomeHours can't read them."/>
       <Label Content="Con dùng tài khoản nào? · Which account does your child use?" Target="{Binding ElementName=ChildAccount}"/>
       <ComboBox x:Name="ChildAccount" Padding="8"/>
       <TextBlock x:Name="AccountNote" Style="{StaticResource Note}" Margin="0,8,0,0"/>
@@ -44,9 +44,10 @@
         <TextBox x:Name="ParentName" Text="BoMe" MaxLength="20"/>
         <Grid>
           <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
-          <StackPanel><Label Content="Mật khẩu, đừng cho con biết · Password, don't tell your child" Target="{Binding ElementName=Password}"/><PasswordBox x:Name="Password"/></StackPanel>
+          <StackPanel><Label Content="Mật khẩu · Password" Target="{Binding ElementName=Password}"/><PasswordBox x:Name="Password"/></StackPanel>
           <StackPanel Grid.Column="2"><Label Content="Nhập lại · Again" Target="{Binding ElementName=PasswordAgain}"/><PasswordBox x:Name="PasswordAgain"/></StackPanel>
         </Grid>
+        <TextBlock Style="{StaticResource Note}" Margin="0,8,0,0" Text="Đừng cho con biết mật khẩu này. Don't tell your child this password."/>
       </StackPanel>
       <Label Content="Địa chỉ kết nối bot đã gửi · Connection address the bot sent" Target="{Binding ElementName=Address}"/>
       <TextBox x:Name="Address"/>
@@ -54,7 +55,7 @@
     </StackPanel>
     <StackPanel x:Name="RemovePanel">
       <TextBlock Style="{StaticResource Title}" Text="HomeHours đang bảo vệ máy này&#10;HomeHours is protecting this PC"/>
-      <TextBlock Style="{StaticResource Note}" Margin="0,6,0,0" Text="Giờ giấc và mọi thứ khác chỉnh trong Telegram. Ở đây chỉ để gỡ cài đặt.&#10;Hours and everything else are managed in Telegram. This page is only for uninstalling."/>
+      <TextBlock Style="{StaticResource Note}" Margin="0,6,0,0" Text="Giờ giấc và mọi thứ khác chỉnh trong Telegram. Ở đây chỉ để gỡ cài đặt.&#10;Hours and everything else are managed in Telegram. This window is only for uninstalling."/>
       <Label Content="Mã gỡ cài đặt · Uninstall key" Target="{Binding ElementName=RemoveKey}"/>
       <TextBox x:Name="RemoveKey"/>
       <Button x:Name="RemoveButton" Content="Gỡ HomeHours · Remove HomeHours" HorizontalAlignment="Left" Margin="0,22,0,0"/>

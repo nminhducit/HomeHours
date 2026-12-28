@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Reflection;
 using System.Security.Principal;
 using System.Text;
@@ -24,7 +25,7 @@ sealed class Setup
         if (!new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator))
         {
             try { Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location) { UseShellExecute = true, Verb = "runas" }); }
-            catch (Win32Exception) { MessageBox.Show("HomeHours cần quyền quản trị để cài. Chạy lại và bấm Yes nhé.\nHomeHours needs administrator rights to install. Run it again and click Yes.", "HomeHours"); }
+            catch (Win32Exception) { MessageBox.Show("HomeHours cần quyền quản trị. Chạy lại rồi bấm Có (Yes) nhé.\nHomeHours needs administrator rights. Run it again and click Yes.", "HomeHours"); }
             return 0;
         }
         return new Application().Run(new Setup(Installer.IsInstalled).window);
@@ -68,7 +69,7 @@ sealed class Setup
         var open = others.FirstOrDefault(account => Accounts.HasNoPassword(account.Name));
         Find<TextBlock>("AccountNote").Text = needsParent ? $"{child.Name} đang là quản trị viên, nên con gỡ được mọi thứ. HomeHours sẽ tạo một tài khoản quản trị cho bố mẹ và đổi {child.Name} thành tài khoản thường. File và phần mềm của con giữ nguyên.\n{child.Name} is an administrator, so your child could remove everything. HomeHours will create a parent administrator account and change {child.Name} to a standard account. Your child's files and apps are kept."
             : child.IsAdministrator ? $"{child.Name} sẽ được đổi thành tài khoản thường. Bố mẹ quản trị máy bằng tài khoản {others[0].Name}.\n{child.Name} will be changed to a standard account. Parents manage the PC with the {others[0].Name} account."
-            : open != null ? $"Tài khoản quản trị {open.Name} chưa có mật khẩu. Đặt mật khẩu cho nó, nếu không con đăng nhập vào là gỡ được HomeHours.\nThe administrator account {open.Name} has no password. Set one, or your child can sign in there and remove HomeHours." : "";
+            : open != null ? $"Tài khoản quản trị {open.Name} chưa có mật khẩu. Đặt mật khẩu cho nó, nếu không con đăng nhập vào đó thì không bị giới hạn gì.\nThe administrator account {open.Name} has no password. Set one, or your child can sign in there with no limits." : "";
     }
 
     /// <summary>The server wrote its address and a code behind the program, see index.js.</summary>
@@ -120,7 +121,7 @@ sealed class Setup
         Show("DonePanel");
         Find<TextBlock>("DoneTitle").Text = gone ? "Đã gỡ HomeHours · HomeHours removed" : "Đang gỡ HomeHours · Removing HomeHours";
         Find<TextBlock>("DoneText").Text = gone
-            ? "Trình duyệt và các cài đặt của Windows đã trở lại như cũ. Tài khoản của con vẫn là tài khoản thường.\nThe browser and Windows settings are back to normal. Your child's account stays a standard account."
+            ? "Trình duyệt và các cài đặt của Windows đã trở lại như cũ, riêng DNS được đặt về tự động. Tài khoản của con vẫn là tài khoản thường.\nThe browser and Windows settings are back to normal, with DNS set to automatic. Your child's account stays a standard account."
             : "Đã nhận lệnh gỡ. Nếu chưa xong, khởi động lại máy là hoàn tất.\nThe removal request was received. If it hasn't finished, restart the PC to complete it.";
         Find<Button>("CloseButton").Click += (_, _) => window.Close();
     });
@@ -130,6 +131,10 @@ sealed class Setup
         window.Cursor = System.Windows.Input.Cursors.Wait;
         Find<StackPanel>("InstallPanel").IsEnabled = Find<StackPanel>("RemovePanel").IsEnabled = false;
         try { await action(); }
+        catch (Exception problem) when (problem is HttpRequestException { InnerException: not null } or TaskCanceledException)   // no answer at all; what the server says has no inner one
+        {
+            Say("Không kết nối được tới máy chủ. Kiểm tra mạng và địa chỉ kết nối.\nCouldn't reach the server. Check the internet and the connection address.", bad: true);
+        }
         catch (Exception problem) { Say(problem.InnerException?.Message is { } inner && problem is AggregateException ? inner : problem.Message, bad: true); }
         finally { window.Cursor = null; Find<StackPanel>("InstallPanel").IsEnabled = Find<StackPanel>("RemovePanel").IsEnabled = true; }
     }

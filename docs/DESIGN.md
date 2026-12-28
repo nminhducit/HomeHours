@@ -14,13 +14,14 @@ flowchart LR
         Bot["Bot<br/>bot.js, language.js"]
         Api["API<br/>web.js, agent.js"]
         Db[("D1<br/>luật, nhật ký")]
-        Cron["Hẹn giờ 5 phút<br/>báo cáo tuần, mất liên lạc"]
+        Cron["Hẹn giờ 5 phút<br/>báo cáo tuần, mất liên lạc, bản mới"]
     end
     subgraph PC["Máy của con"]
         Service["Dịch vụ Windows<br/>quyền SYSTEM"]
         Companion["Trợ lý trong phiên của con<br/>màn hình khoá, nhắc giờ, xin thêm giờ"]
     end
     Sheet["Google Sheets"]
+    Releases["GitHub Releases"]
 
     Telegram <--> Bot
     Web <--> Api
@@ -30,6 +31,7 @@ flowchart LR
     Service <-- "HTTPS, 15 giây một lần<br/>máy con luôn là bên gọi" --> Api
     Service <--> Companion
     Sheet -- "đọc nhật ký bằng một công thức" --> Api
+    Cron -- "mỗi giờ hỏi có bản mới không" --> Releases
 ```
 
 Vì sao có phần ở giữa: máy con không cần mở cổng mạng, không giữ token của bot, vẫn chạy khi nhà mạng chặn Telegram, và nhiều máy dùng chung một bot.
@@ -63,7 +65,32 @@ sequenceDiagram
 
 ### Con xin phép
 
-Con bấm "Xin thêm giờ" trên màn hình khoá, hoặc mở một phần mềm lạ. Bố mẹ nhận tin có nút trả lời. Ai trả lời trước thì tính, tin của người kia đổi theo.
+Con bấm "Xin 15 phút", "Xin 30 phút" hoặc "Xin 1 giờ" trên màn hình khoá (có sẵn vài lý do để chọn), hoặc mở một phần mềm lạ. Bố mẹ nhận tin có nút trả lời. Ai trả lời trước thì tính, tin của người kia đổi theo.
+
+Câu trả lời hiện ngay trên màn hình khoá, kể cả khi bố mẹ chưa cho. Máy khoá vì VPN, mạng lạ hoặc Safe Mode thì không có nút xin, vì thêm giờ cũng không mở được.
+
+### Đưa bản mới tới mọi gia đình
+
+```mermaid
+sequenceDiagram
+    actor M as Người làm ra HomeHours
+    participant G as GitHub Releases
+    participant S as Máy chủ của gia đình
+    participant C as Cloudflare
+    participant E as Máy của con
+    actor P as Bố mẹ
+    M->>G: node release.mjs: chạy test, đóng gói, ký, phát hành
+    S->>G: Mỗi giờ hỏi số của bản mới nhất
+    G->>S: File homehours.update
+    S->>S: Kiểm chữ ký và số phiên bản
+    S->>C: Thay mã của chính mình, giữ dữ liệu và các khoá
+    S->>P: HomeHours đã lên bản mới
+    E->>S: Lần liên lạc sau thấy số mới, tải chương trình, so mã băm, tự thay
+```
+
+Nhà nào không tạo chìa khoá tự cập nhật thì bot gửi liên kết và các bước. Có khoá mà thử hai lần không được thì bot cũng nhắn như vậy, để không ai bị kẹt ở bản cũ mà không biết.
+
+`pack.mjs` gói đúng những gì `wrangler deploy` gửi đi, nên tự cập nhật và deploy bằng tay cho cùng một kết quả.
 
 ## 3. Thuật toán
 
@@ -75,7 +102,7 @@ Xét lần lượt, gặp dòng đúng đầu tiên thì dừng:
 |---|---|---|
 | 1 | Người ngồi máy không phải con, hoặc máy đang khoá màn hình | Không tính giờ |
 | 2 | Bố mẹ đã khoá | Khoá |
-| 3 | Máy đang đi qua VPN | Khoá tới khi tắt VPN |
+| 3 | Máy ở Safe Mode, hoặc đang đi qua VPN, mạng lạ | Khoá tới khi hết tình trạng đó |
 | 4 | Bố mẹ cho thêm giờ | Dùng bình thường, không trừ phút chơi |
 | 5 | Đang trong giờ học | Chỉ mở trang học, đóng game, không trừ phút chơi |
 | 6 | Đang trong giờ chơi và còn phút | Dùng bình thường, trừ phút chơi |
@@ -172,7 +199,11 @@ Không ghi phím bấm, không chụp màn hình, không đọc tin nhắn. Tiê
 | Phần mềm đang dùng lúc cài được công nhận sẵn | Bộ gõ tiếng Việt và Zalo đều chạy từ thư mục người dùng |
 | Thử mật khẩu trống của quản trị viên mỗi ngày một lần | Windows 11 khoá tài khoản sau 10 lần thử sai |
 | Giao diện theo Human Interface Guidelines của Apple | Tinh gọn, quen tay, rõ trên điện thoại lẫn máy tính, sáng và tối |
-| Mỗi gia đình tự deploy lên Cloudflare của chính mình | Nhà cung cấp không đọc được dữ liệu của khách - bán được mà vẫn minh bạch |
+| Mỗi gia đình tự deploy lên Cloudflare của chính mình | Người làm ra HomeHours không đọc được dữ liệu của gia đình nào |
+| Máy chủ tự đi lấy bản mới, không ai đẩy xuống | Có đường đẩy xuống là có lối vào mọi gia đình, cho người làm ra HomeHours và cho kẻ chiếm được máy của họ |
+| Bản mới được ký bằng khoá không nằm trên GitHub | Chiếm được tài khoản GitHub cũng không gửi được gì tới máy của con |
+| Bản mới là các mảnh byte, không phải một JSON lớn | Gói miễn phí của Cloudflare cho 10 ms CPU mỗi lần chạy. Cập nhật kiểu này đo được 6 đến 8 ms, để trong JSON thì thêm khoảng 5 ms |
+| Chữ trên máy con không xưng "con" hay "bạn" | Đó là lời của máy, không phải lời bố mẹ. Màn hình khoá chỉ nói vì sao khoá, lúc nào mở lại, làm gì tiếp |
 | Máy con chạy kín đáo: không biểu tượng khay, thông báo trung tính | Con ít để ý việc giám sát; nhưng không giấu khỏi Task Manager, danh sách gỡ cài hay diệt virus |
 
 ## 6. Bảo mật
@@ -180,4 +211,6 @@ Không ghi phím bấm, không chụp màn hình, không đọc tin nhắn. Tiê
 - Mỗi máy có khoá riêng 256 bit. Máy chủ chỉ lưu mã băm. Khoá nằm trong thư mục chỉ SYSTEM và quản trị viên đọc được.
 - Trang quản lý không có mật khẩu: Telegram ký tên người mở, máy chủ kiểm tra chữ ký đó.
 - Bot chỉ nghe những người trong bảng `parent`. Người đầu tiên vào bằng mã in ra lúc dựng máy chủ, người sau cần lời mời.
+- Bản mới chỉ được nhận khi chữ ký đúng và số phiên bản bên trong khớp, nên không ai đưa lại được một bản cũ còn lỗi dưới tên mới.
+- Chìa khoá tự cập nhật nằm trong phần bí mật của Cloudflare và chỉ sửa được Worker trong tài khoản của gia đình. Tài khoản còn Worker khác thì nên tạo khoá chỉ cho Worker `homehours`: phạm vi Specified Workers, quyền Editor.
 - Mọi thứ con viết được (tiêu đề trang, lý do xin giờ, tên phần mềm) được coi là không đáng tin: cắt ngắn, bỏ ký tự điều khiển, và không bao giờ được chèn thành HTML hay công thức bảng tính.

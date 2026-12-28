@@ -41,9 +41,21 @@ npx wrangler dev    # run locally
 - Run both test suites and make sure they pass.
 - Describe the change and the reason for it.
 
+## Releasing
+
+A push to `main` changes nothing for families. A release does:
+
+1. Raise `Version` in `agent/src/Program.cs`, and describe the version for parents in `CHANGELOG.md`.
+2. Run `node deploy.mjs` in `server` and use the version in your own family first. A release reaches everyone within about an hour, and a faulty one can only be followed by a newer one.
+3. Commit, push, and run `node release.mjs` in `server`. It runs all tests, builds, signs and publishes.
+
+The first run creates the signing key, `.homehours\release.key` in your user folder. Keep a second copy somewhere safe and never commit it: without it families accept no new version, and whoever has it can send them one.
+
+`server/schema.sql` runs again with every update, on the data families already have, so only add to it. If you run your own modified HomeHours, skip the update key in `setup.cmd`, otherwise the next release replaces your changes.
+
 ## Good places to start
 
-- **Wording and translations** - bot phrasings live in `server/src/language.js`; UI text in `server/public/app.js`.
+- **Wording and translations** - bot text in `server/src/i18n.js`, web page text in `server/public/app.js`, text on the child's PC in `agent/src/Text.cs`. The Vietnamese sentences the bot understands are in `server/src/language.js`.
 - **New bot commands** - `server/src/bot.js`.
 - **Bypass / browser / VPN signatures** - `agent/src/ProgramJudge.cs` and `agent/src/BrowserPolicy.cs`.
 - **Reports** - `server/src/report.js`.
