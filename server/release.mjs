@@ -64,7 +64,11 @@ writeFileSync(join(folder, 'notes.md'), section.slice(version.length).trim());
 
 step('Đưa lên GitHub... Publishing on GitHub...');
 run('gh', ['release', 'create', `v${version}`, join(folder, FILE), '--target', commit, '--title', `HomeHours ${version}`, '--notes-file', join(folder, 'notes.md')], true);
-if (await newestVersion() !== version) stop(`GitHub chưa coi ${version} là bản mới nhất, xem lại trang Releases. GitHub does not call ${version} the latest release yet, look at the Releases page.`);
+// GitHub needs a minute or two before its "latest" address leads to a release that was just made.
+for (let attempt = 0; await newestVersion() !== version; attempt++) {
+  if (attempt === 30) stop(`Đã đăng, nhưng sau 5 phút GitHub vẫn chưa coi ${version} là bản mới nhất: xem trang Releases.\nPublished, but after 5 minutes GitHub still does not call ${version} the latest release: look at the Releases page.`);
+  await new Promise((resolve) => setTimeout(resolve, 10000));
+}
 await fetchRelease(version);
 console.log(`\nXong. Trong khoảng một giờ, máy chủ của các gia đình đã bật tự cập nhật sẽ lên bản ${version}, rồi tới máy của con. Nhà chưa bật thì bot nhắn cách cập nhật.
 Done. Within about an hour the servers of families with automatic updates are on ${version}, and then the children's PCs. The other families' bots tell them how to update.`);
