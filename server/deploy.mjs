@@ -25,7 +25,7 @@ You need three things, all free:
 Just follow the lines below. There is no other file to open and no other command to run.`);
 const step = (text) => console.log(`\n${text}`);
 function wrangler(args, { input, show } = {}) {
-  const result = spawnSync('npx', ['--yes', 'wrangler@4', ...args], { shell: true, encoding: 'utf8', input, stdio: show ? 'inherit' : [input ? 'pipe' : 'inherit', 'pipe', 'pipe'], env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } });
+  const result = spawnSync('npx', ['--yes', 'wrangler@4', ...args], { shell: true, encoding: 'utf8', input, stdio: show ? 'inherit' : [input ? 'pipe' : 'inherit', 'pipe', 'pipe'], env: { ...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true' } }); // the banner advertises another tool, which puzzles a parent
   if (result.status !== 0) { console.error(`${result.stdout ?? ''}${result.stderr ?? ''}`); process.exit(1); }
   return result.stdout ?? '';
 }
