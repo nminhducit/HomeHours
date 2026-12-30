@@ -4,6 +4,7 @@
 import { spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { fetchRelease } from './src/update.js';
 
 process.chdir(import.meta.dirname);
 console.log(`HomeHours - dựng máy chủ (làm một lần, khoảng 10 phút)
@@ -11,7 +12,7 @@ console.log(`HomeHours - dựng máy chủ (làm một lần, khoảng 10 phút)
 Chuẩn bị 3 thứ, đều miễn phí:
   1) Tài khoản Cloudflare - lát nữa trình duyệt tự mở để bạn đăng nhập (chưa có thì bấm "Sign Up", không cần thẻ).
   2) Bot Telegram - mở @BotFather, nhắn /newbot, đặt tên; nó đưa một "token", lát nữa dán vào đây.
-  3) Build Tools for Visual Studio trên máy này, chọn ".NET desktop build tools" - để tạo HomeHours.exe từ mã nguồn.
+  3) Chỉ khi bạn sửa mã nguồn: Build Tools for Visual Studio, chọn ".NET desktop build tools". Không sửa gì thì bỏ qua - HomeHours.exe tải sẵn từ GitHub.
 
 Cứ làm theo từng dòng hiện ra bên dưới. Không phải mở thêm file hay lệnh nào khác.
 
@@ -20,7 +21,7 @@ HomeHours - set up the server (once, about 10 minutes)
 You need three things, all free:
   1) A Cloudflare account - the browser opens in a moment so you can sign in (no account yet? click "Sign Up", no card needed).
   2) A Telegram bot - open @BotFather, send /newbot, pick a name; it gives you a "token" to paste here later.
-  3) Build Tools for Visual Studio on this PC, with ".NET desktop build tools" - they turn the source code into HomeHours.exe.
+  3) Only if you change the source: Build Tools for Visual Studio with ".NET desktop build tools". If you change nothing, skip it - HomeHours.exe is downloaded from GitHub.
 
 Just follow the lines below. There is no other file to open and no other command to run.`);
 const step = (text) => console.log(`\n${text}`);
@@ -30,12 +31,26 @@ function wrangler(args, { input, show } = {}) {
   return result.stdout ?? '';
 }
 
-// Built every time: an old program handed out under a new version number would make every PC update without end.
+// From source when this PC can build it; otherwise the signed program of this exact version from the release, so no Build Tools are needed.
 step('Tạo HomeHours.exe... Building HomeHours.exe...');
-if (spawnSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', '..\\agent\\build.ps1'], { stdio: 'inherit' }).status !== 0) {
-  console.error(`\nChưa tạo được HomeHours.exe. Nếu máy thiếu trình biên dịch C#, cài Build Tools for Visual Studio (miễn phí, chọn ".NET desktop build tools") rồi chạy lại.
-HomeHours.exe could not be built. If the C# compiler is missing, install the free Build Tools for Visual Studio (choose ".NET desktop build tools"), then run this again.
+const version = /Version = "([\d.]+)"/.exec(readFileSync('../agent/src/Program.cs', 'utf8'))[1];
+const built = spawnSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', '..\\agent\\build.ps1'], { stdio: 'inherit' }).status;
+if (built === 2) { // no C# compiler on this PC: take the signed program from GitHub instead of building it
+  step(`Máy không có trình biên dịch C#. Tải HomeHours.exe ${version} đã ký từ GitHub... No C# compiler here. Downloading the signed HomeHours.exe ${version} from GitHub...`);
+  try {
+    const release = await fetchRelease(version); // same file the families update from; its signature is checked
+    const bytes = release.part(release.files[release.manifest['/HomeHours.exe'].hash].at);
+    writeFileSync('public/HomeHours.exe', Buffer.from(Buffer.from(bytes).toString('utf8'), 'base64'));
+  } catch (error) {
+    console.error(`\nMáy thiếu trình biên dịch C# và cũng chưa tải được HomeHours.exe ${version} từ GitHub: ${error.message}
+Cài Build Tools for Visual Studio (miễn phí, chọn ".NET desktop build tools") rồi chạy lại, hoặc kiểm tra mạng rồi chạy lại.
+The C# compiler is missing and HomeHours.exe ${version} could not be downloaded from GitHub: ${error.message}
+Install the free Build Tools for Visual Studio (choose ".NET desktop build tools") and run this again, or check your connection and run it again.
 https://visualstudio.microsoft.com/downloads/#build-tools-for-visual-studio-2022`);
+    process.exit(1);
+  }
+} else if (built !== 0) { // the compiler is there but the source did not compile
+  console.error('\nMã nguồn không biên dịch được. Xem lỗi phía trên.\nThe source did not compile. See the error above.');
   process.exit(1);
 }
 
@@ -54,7 +69,6 @@ if (config.includes('database_id = "local"')) {
 wrangler(['d1', 'execute', 'homehours', '--remote', '--yes', '--file', 'schema.sql']);
 
 step('Đưa máy chủ lên... Uploading the server...');
-const version = /Version = "([\d.]+)"/.exec(readFileSync('../agent/src/Program.cs', 'utf8'))[1];
 const hash = createHash('sha256').update(readFileSync('public/HomeHours.exe')).digest('hex');
 const address = /https:\/\/[\w.-]+\.workers\.dev/.exec(wrangler(['deploy', '--var', `AGENT_VERSION:${version}`, '--var', `AGENT_HASH:${hash}`, '--var', `ACCOUNT:${account}`]))[0];
 

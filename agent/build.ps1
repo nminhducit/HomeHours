@@ -5,7 +5,7 @@ param([switch]$Test)
 $ErrorActionPreference = 'Stop'
 
 $compiler = Get-Item "$env:ProgramFiles*\Microsoft Visual Studio\*\*\MSBuild\Current\Bin\Roslyn\csc.exe" | Select-Object -Last 1
-if (-not $compiler) { throw 'The C# compiler is missing. Install the free "Build Tools for Visual Studio".' }
+if (-not $compiler) { [Console]::Error.WriteLine('The C# compiler is missing. Install the free "Build Tools for Visual Studio".'); exit 2 }  # 2: no compiler (deploy.mjs then fetches the signed release), not a compile error
 
 $framework = "$env:windir\Microsoft.NET\Framework64\v4.0.30319"
 $assemblies = @(
