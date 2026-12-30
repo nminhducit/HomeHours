@@ -15,7 +15,7 @@ export async function handleWeb(request, env, now, url) {
   const lang = await getValue(env.DB, 'lang') ?? 'vi';
   if (path[0] === 'enter') return enter(request, env, now, lang);
   const token = (request.headers.get('authorization') ?? '').replace('Bearer ', '');
-  const parent = await one(env.DB, 'SELECT parent.* FROM session JOIN parent USING (chat) WHERE hash = ? AND until > ?', await hash(token), now);
+  const parent = await one(env.DB, 'SELECT parent.*, parent.rowid AS seniority FROM session JOIN parent USING (chat) WHERE hash = ? AND until > ?', await hash(token), now);
   if (!parent) return json({ error: t(lang).errors.signIn() }, 401);
   const body = request.method === 'GET' ? {} : await request.json();
   try { return json(await route(request.method, path, { env, now, url, parent, body, lang }) ?? { ok: true }); }
@@ -42,7 +42,7 @@ export async function readTelegramUser(data, botToken, now) {
 }
 
 async function route(method, [what, id, action], { env, now, url, parent, body, lang }) {
-  if (method === 'GET' && what === 'home') return home(env, now, url, lang);
+  if (method === 'GET' && what === 'home') return home(env, now, url, lang, parent);
   if (what === 'child') {
     const child = await getChild(env, Number(id));
     if (!child) throw new Problem('gone');
@@ -60,23 +60,28 @@ async function route(method, [what, id, action], { env, now, url, parent, body, 
   if (method === 'DELETE' && what === 'device') return void await forgetDevice(env, Number(id));
   if (method === 'DELETE' && what === 'parent') {
     if (Number(id) === parent.chat) throw new Problem('notSelf');
+    // Seniority is insertion order (rowid), so no one can remove the first manager or anyone who joined before them.
+    const target = await one(env.DB, 'SELECT rowid AS seniority FROM parent WHERE chat = ?', Number(id));
+    if (!target || target.seniority <= parent.seniority) throw new Problem('notJunior');
     await run(env.DB, 'DELETE FROM session WHERE chat = ?', Number(id));
     return void await run(env.DB, 'DELETE FROM parent WHERE chat = ?', Number(id));
   }
   throw new Error('not found');
 }
 
-async function home(env, now, url, lang) {
+async function home(env, now, url, lang, me) {
   const [children, asks, events, devices, parents, formula] = await Promise.all([
     all(env.DB, 'SELECT child.*, device.name AS pc, device.online, device.seen, device.offset FROM child JOIN device ON device.id = child.device ORDER BY child.id'),
     all(env.DB, 'SELECT ask.id, ask.child, ask.kind, ask.what, ask.at FROM ask JOIN child ON child.id = ask.child WHERE answer IS NULL AND at > ? ORDER BY ask.id DESC LIMIT 20', now - 86400),
     all(env.DB, 'SELECT child, device, day, time, kind, text FROM event ORDER BY id DESC LIMIT 40'),
     all(env.DB, 'SELECT id, name, seen, online, version, net, checks, remove_key AS removeKey FROM device ORDER BY id'),
-    all(env.DB, 'SELECT chat, name FROM parent ORDER BY added'),
+    all(env.DB, 'SELECT rowid AS seniority, chat, name FROM parent ORDER BY rowid'),
     sheetFormula(env, url.origin),
   ]);
   return {
-    now, lang, formula, parents, events,
+    now, lang, formula, events,
+    // canRemove: only a manager who joined after me (and never myself); the page hides the Remove button for the rest.
+    parents: parents.map(({ chat, name, seniority }) => ({ chat, name, canRemove: seniority > me.seniority })),
     asks: asks.map((ask) => ({ ...ask, what: JSON.parse(ask.what), text: describeAsk(ask, JSON.parse(ask.what), lang).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&') })),
     devices: devices.map((device) => ({ ...device, net: JSON.parse(device.net), checks: JSON.parse(device.checks) })),
     children: await Promise.all(children.map(async ({ rules, state, ...child }) => {

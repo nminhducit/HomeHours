@@ -42,6 +42,21 @@ test('a second parent comes in with an invitation, once', async () => {
   assert.match((await family.says(`/start ${link}`, 3)).text, /bot riêng/);
 });
 
+test('a manager can remove only those invited after them, never the first', async () => {
+  const family = await startFamily('2026-12-28T17:00');
+  const link = /start=(\w+)/.exec((await family.says('/moi')).text)[1];
+  await family.says(`/start ${link}`, 2, 'Bố');   // a second, junior manager
+  const senior = await family.signIn(1);
+  const junior = await family.signIn(2);
+
+  assert.equal((await family.web(junior, 'DELETE', 'parent/1', {})).status, 400, 'the junior cannot remove the first manager');
+  assert.equal((await (await family.web(junior, 'GET', 'home')).json()).parents.find((p) => p.chat === 1).canRemove, false);
+
+  assert.equal((await (await family.web(senior, 'GET', 'home')).json()).parents.find((p) => p.chat === 2).canRemove, true);
+  assert.equal((await family.web(senior, 'DELETE', 'parent/2', {})).status, 200, 'the senior removes the junior');
+  assert.equal((await (await family.web(senior, 'GET', 'home')).json()).parents.length, 1);
+});
+
 test('a PC pairs once per code, and needs its own key afterwards', async () => {
   const family = await startFamily('2026-12-28T17:00');
   assert.ok(family.telegram.some((call) => /Đã kết nối máy <b>LAPTOP-AN<\/b> của <b>An<\/b>/.test(call.text)));

@@ -555,7 +555,7 @@ function settings() {
       h('div', { cls: 'split' }, h('span', { cls: 'small' }, m.removeKey, h('b', {}, device.removeKey)),
         h('button', { cls: 'danger', onclick: () => open(m.forgetTitle(device.name), [h('p', {}, m.forgetBody(device.removeKey))], m.delete, async () => { await ask('DELETE', `device/${device.id}`, {}); await refresh(); return true; }) }, m.forgetBtn)))),
     card(h('h2', {}, m.addDevice), h('p', { cls: 'quiet small' }, m.addDeviceNote), h('button', { onclick: async (event) => { const { address } = await ask('POST', 'pair', {}); event.target.replaceWith(h('code', {}, address)); } }, m.getAddress)),
-    card(h('h2', {}, m.managers), h('ul', { cls: 'events' }, home.parents.map((parent) => h('li', {}, h('span', {}, parent.name), home.parents.length > 1 && h('button', { cls: 'bare danger', onclick: async () => { try { await ask('DELETE', `parent/${parent.chat}`, {}); await refresh(); } catch (problem) { toast(problem.message); } } }, m.removeParent)))),
+    card(h('h2', {}, m.managers), h('ul', { cls: 'events' }, home.parents.map((parent) => h('li', {}, h('span', {}, parent.name), parent.canRemove && h('button', { cls: 'bare danger', onclick: async () => { try { await ask('DELETE', `parent/${parent.chat}`, {}); await refresh(); } catch (problem) { toast(problem.message); } } }, m.removeParent)))),
       h('p', { cls: 'quiet small' }, m.inviteNote)),
   ];
 }
