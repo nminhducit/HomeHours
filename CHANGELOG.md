@@ -2,6 +2,16 @@
 
 `server/release.mjs` takes the text of a version from here, and parents open it when the bot tells them about an update. So write it for them: what they will notice, in Vietnamese first, then in English.
 
+## 1.4.1
+
+- **Người quản lý vào sau không gỡ được người vào trước nữa.** Người quản lý đầu tiên của gia đình thì không ai gỡ được.
+- **Máy của con kêu tiếng báo** khi có tin nhắn hoặc lời nhắc mới.
+
+---
+
+- **A manager who joined later can no longer remove an earlier one.** The family's first manager can never be removed.
+- **The child's PC beeps** when a new message or reminder appears.
+
 ## 1.4.0
 
 - **Màn khoá chặt hơn.** Khi máy đang khoá, con không còn bấm Alt+Tab, phím Windows hay Ctrl+Shift+Esc để lách ra ngoài được nữa.
