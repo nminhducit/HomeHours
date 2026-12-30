@@ -162,11 +162,14 @@ static class Companion
 
     internal static void ShowState(ToCompanion state)
     {
-        if (state.Mode != "Locked") { foreach (var window in covers) window.Hide(); return; }
+        if (state.Mode != "Locked") { LockKeys.Off(); foreach (var window in covers) window.Hide(); return; }
         if (screen == null) CreateCovers();
-        if (!screen.Window.IsVisible) screen.Clean();
+        var firstShow = !screen.Window.IsVisible;
+        if (firstShow) screen.Clean();
         screen.Show(state);
         foreach (var window in covers) { if (!window.IsVisible) window.Show(); window.Topmost = false; window.Topmost = true; }
+        LockKeys.On();   // swallow Alt+Tab, the Windows key and the rest while the cover is up
+        if (firstShow) screen.Window.Activate();   // take focus once, so stray keys do not reach the app behind the cover
     }
 
     static Window Load(string name)
