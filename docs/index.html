@@ -3,388 +3,543 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HomeHours - free, transparent parental controls for Windows</title>
-<meta name="description" content="Free, open-source screen-time limits and web filtering for a child's Windows PC - managed from Telegram. Self-hosted on your own Cloudflare account. Records app names and page titles, never keystrokes, screenshots or messages.">
+<title>HomeHours - parental controls for Windows, run from Telegram</title>
+<meta name="description" content="Set study and play hours for your child's Windows PC from Telegram. Free, open source, and the log stays in your own Cloudflare account.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#16356a">
 <meta property="og:type" content="website">
-<meta property="og:title" content="HomeHours - transparent parental controls for Windows">
-<meta property="og:description" content="Free, open-source, self-hosted screen-time limits and web filtering, run from Telegram. Your family's data stays in your own Cloudflare.">
+<meta property="og:title" content="HomeHours - parental controls for Windows, run from Telegram">
+<meta property="og:description" content="Set study and play hours for your child's Windows PC from Telegram. Free, open source, self-hosted.">
 <meta property="og:image" content="https://nminhducit.github.io/HomeHours/banner.svg">
 <meta property="og:url" content="https://nminhducit.github.io/HomeHours/">
 <meta name="twitter:card" content="summary_large_image">
-<script>document.documentElement.lang = localStorage.getItem('hh-lang') || ((navigator.language||'').toLowerCase().startsWith('vi') ? 'vi' : 'en');</script>
+<script>
+try { document.documentElement.lang = localStorage.getItem('hh-lang') || ((navigator.language || '').toLowerCase().startsWith('vi') ? 'vi' : 'en'); } catch (e) {}
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,400..900&display=swap">
 <style>
-:root{
-  --ink:#1d1d1f; --sub:#6e6e73; --bg:#fff; --bg2:#f5f5f7; --line:#d2d2d7;
-  --blue:#0071e3; --blue-h:#0077ed; --link:#0066cc; --green:#1db954;
-  --maxw:1120px; --text:980px;
+:root{--study:#4b9bff;--play:#ff8a3d;--night:#0a1226;--sky-text:#fff}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html[lang=en] .vi,html[lang=vi] .en{display:none!important}
+html{scroll-behavior:smooth;background:var(--night)}
+body{color:#fff;font:400 18px/1.5 'Mona Sans','Segoe UI',sans-serif;font-variant-ligatures:none;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+/* The scene */
+.hero{position:relative;height:100vh;min-height:660px;max-height:1080px;overflow:hidden;color:var(--sky-text);transition:color .3s}
+.scene{position:absolute;bottom:58px;left:50%;height:100%;aspect-ratio:1440/900;transform:translateX(-50%);overflow:visible}
+.scene .ease{transition:fill .5s,opacity .5s}
+.top{position:relative;z-index:2;padding:0 clamp(20px,4.6vw,76px)}
+header{display:flex;align-items:center;gap:11px;padding:24px 0;font-weight:750;font-size:20px;letter-spacing:-.01em}
+header svg{width:34px;border-radius:9px}
+.lang{margin-left:auto;display:flex}
+.lang button{min-width:44px;min-height:44px;font-size:16px;font-weight:600}
+.lang button[aria-pressed=true]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+header a{font-size:17px;font-weight:600;text-decoration:none;padding:10px 0}header a{margin-left:28px}header a:hover{text-decoration:underline;text-underline-offset:5px}
+h1{font-size:min(5.3vw,8.9vh);line-height:1;font-weight:850;letter-spacing:-.045em;margin-top:2.5vh}
+h1 span{display:block}
+.lede{margin-top:2.4vh;font-size:clamp(17px,2.1vh,20px);line-height:1.45;max-width:18.5em;font-weight:500;text-wrap:balance}
+/* The parent's phone */
+.phone{position:absolute;z-index:3;right:clamp(20px,4.6vw,76px);top:92px;width:318px;height:min(610px,calc(100% - 262px));background:#0f1824;color:#fff;border-radius:40px;border:9px solid #05080f;box-shadow:0 0 0 1.5px #3b4658,0 30px 60px -12px rgba(3,7,20,.65);display:flex;flex-direction:column;overflow:hidden}
+.chat-head{display:flex;align-items:center;gap:10px;padding:14px 18px 11px;background:#17212e;font-weight:650;line-height:1.2}
+.chat-head svg{width:34px;border-radius:50%}.chat-head span{display:block;font-weight:400;font-size:15px;color:#a9b7c8}
+.chat{flex:1;overflow:auto;padding:14px 12px;display:flex;flex-direction:column;gap:7px;scrollbar-width:none}
+.chat p{max-width:90%;padding:8px 13px;border-radius:16px 16px 16px 5px;background:#1f2c3c;white-space:pre-line;line-height:1.35;font-size:16px;align-self:flex-start;animation:rise .25s}
+.chat p.mine{background:#2f6fc4;align-self:flex-end;border-radius:16px 16px 5px 16px}
+.chat div{display:flex;gap:7px;animation:rise .25s}
+.chat div button{flex:1;background:#2a3a4e;border-radius:12px;min-height:44px;padding:4px 14px;font-size:16px;font-weight:600}.chat div button:hover{background:#384b63}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.commands{padding:10px 12px 16px;display:grid;gap:7px;background:#17212e}
+.commands button{background:#fff;color:#0f1824;border-radius:14px;min-height:44px;padding:6px 14px;font-size:16px;font-weight:600;text-align:left}.commands button:hover{background:#dbe7f5}
+/* The day, dragged by its hour */
+.day{position:absolute;z-index:3;left:clamp(20px,4.6vw,76px);right:clamp(20px,4.6vw,76px);bottom:16px;color:#fff}
+.track{height:20px;border-radius:7px;display:flex;overflow:hidden;background:#33405c}
+.track i{display:block;height:100%}
+.flag{position:relative;height:38px;margin-bottom:12px;width:max-content;max-width:100%;padding:0 16px;border-radius:12px;background:#fff;color:#0a1226;font-size:17px;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.flag b{font-weight:780;font-size:19px}
+.needle{position:absolute;bottom:26px;height:42px;width:4px;margin-left:-2px;background:#fff;border-radius:2px}
+.day input{position:absolute;left:0;width:100%;bottom:26px;height:78px;opacity:0;cursor:ew-resize;margin:0;z-index:2}
+.day:has(input:focus-visible) .track{outline:3px solid var(--study);outline-offset:3px}
+.hours{display:flex;justify-content:space-between;font-size:15px;color:#c3cce0;margin-top:9px}
+/* Below the scene: night, then morning */
+.w{max-width:1240px;margin:auto;padding:0 clamp(20px,4.6vw,76px)}
+h2{font-size:clamp(36px,5.2vw,70px);line-height:1.02;font-weight:820;letter-spacing:-.042em}
+h2 span{display:block}
+.intro{font-size:20px;color:#c3cce0;max-width:34em;margin-top:18px}
+#log{padding:130px 0 60px}
+.evening{margin-top:56px;position:relative;padding-bottom:40px}
+.grid{position:absolute;inset:0 0 40px;display:flex;justify-content:space-between}
+.grid i{width:1px;background:#26314d;position:relative}.grid i::after{content:attr(data-g);position:absolute;bottom:-32px;left:50%;transform:translateX(-50%);font-style:normal;font-size:15px;color:#c3cce0}
+.grid i:first-child::after{transform:none;left:0}.grid i:last-child::after{transform:none;left:auto;right:0}
+.use{position:relative;padding:14px 0 20px}
+.use p{line-height:1.25;margin-bottom:10px;width:max-content;max-width:100%}
+.use b{font-size:25px;font-weight:720;letter-spacing:-.02em;margin-right:10px}.use span{color:#c3cce0}
+.use b span{color:inherit}
+.use i{display:block;height:20px;border-radius:10px}
+.never{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;margin-top:70px}
+.never div{border-top:3px solid #3a4768;padding-top:16px;font-size:21px;font-weight:650;line-height:1.25;letter-spacing:-.01em}
+.never small{display:block;color:#c3cce0;font-size:17px;font-weight:400;margin-bottom:2px;letter-spacing:0}
+.aware{display:grid;grid-template-columns:1fr 1.5fr;gap:40px;margin-top:90px;font-size:20px}
+.aware h3{font-size:31px;line-height:1.1;font-weight:760;letter-spacing:-.03em}.aware p{color:#dbe2f0}.aware p+p{margin-top:1.4em}
+#bypass{padding:90px 0 120px}
+dl{margin-top:44px}
+dl div{display:grid;grid-template-columns:1fr 1fr;gap:40px;padding:20px 0;border-top:1px solid #26314d;align-items:baseline}
+dt{font-size:clamp(23px,2.5vw,33px);font-weight:720;letter-spacing:-.03em;line-height:1.12}dd{font-size:19px;color:#dbe2f0}
+dl div:last-child{border-top:3px solid var(--play)}
+#install{background:linear-gradient(#0a1226 0,#1a2f57 150px,#6b7c94 290px,#f0b283 430px,#ffe3c2 620px,#fff3e3 900px);color:#14202e;padding:0 0 60px;position:relative}
+#install .sunrise{display:block;width:100%;height:430px;overflow:visible}
+#install .w{position:relative}
+#install h2{margin-top:-6px}
+#install .intro{color:#3d4756}
+ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:44px;margin-top:56px}
+ol b{display:block;font-size:clamp(36px,4vw,54px);font-weight:830;letter-spacing:-.045em;line-height:1;margin-bottom:16px}
+ol h3{font-size:21px;font-weight:720;letter-spacing:-.015em;line-height:1.25;margin-bottom:8px}ol p{color:#3d4756}
+.status{margin-top:64px;font-size:20px;max-width:41em}
+.actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:32px}
+.actions a{background:#14202e;color:#fff;text-decoration:none;font-weight:680;font-size:19px;border-radius:16px;padding:16px 26px}.actions a.second{background:none;color:#14202e;box-shadow:inset 0 0 0 2px #14202e}.actions a:hover{background:#2b3c52;color:#fff}
+#install :focus-visible{outline-color:#1b64be}
+footer{margin-top:80px;color:#3d4756;font-size:16px;display:flex;flex-wrap:wrap;gap:6px 26px}
+@media(max-width:940px){
+ .hero{height:auto;max-height:none;overflow:visible;padding-bottom:36px}
+ .scene{position:relative;left:0;bottom:0;transform:none;width:100%;height:auto;aspect-ratio:480/680;display:block;overflow:hidden;margin-top:14px}
+ header a{margin-left:18px}
+ h1{font-size:clamp(36px,11.6vw,84px)}.lede{font-size:18px;max-width:24em}
+ .phone{position:relative;top:0;right:0;margin:26px auto 0;width:min(100% - 40px,380px);height:560px}
+ .day{position:relative;left:0;right:0;bottom:0;margin:0 20px;padding-top:18px}
+ .hero{background-color:#0a1226!important;background-size:100% var(--ground)!important;background-repeat:no-repeat!important}
+ .never{grid-template-columns:1fr 1fr}.aware,ol{grid-template-columns:1fr;gap:18px}ol{gap:40px}dl div{grid-template-columns:1fr;gap:4px}#log{padding-top:80px}#install .sunrise{height:300px}
 }
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;color-scheme:light}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",system-ui,sans-serif;
-  letter-spacing:-.012em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-variant-numeric:tabular-nums}
-h1,h2,h3,p{margin:0;font-weight:600}
-p{font-weight:400}
-a{color:var(--link);text-decoration:none}
-img{max-width:100%;height:auto;display:block}
-.wrap{max-width:var(--maxw);margin-inline:auto;padding-inline:22px}
-.narrow{max-width:var(--text)}
-.en,.vi{display:none}
-html[lang=en] .en{display:revert}
-html[lang=vi] .vi{display:revert}
-
-/* Nav - Apple-style translucent */
-header{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.72);backdrop-filter:saturate(180%) blur(20px);
-  border-bottom:1px solid rgba(0,0,0,.09)}
-.nav{display:flex;align-items:center;gap:26px;height:50px;max-width:var(--maxw);margin-inline:auto;padding-inline:22px}
-.brand{display:flex;align-items:center;gap:9px;color:var(--ink);font-size:18px;font-weight:600;letter-spacing:-.02em}
-.brand svg{width:23px;height:23px;border-radius:6px}
-.nav .links{display:flex;gap:26px;margin-left:6px}
-.nav .links a{color:var(--ink);opacity:.82;font-size:14.5px;font-weight:400}
-.nav .links a:hover{opacity:1;color:var(--link)}
-.nav .right{margin-left:auto;display:flex;align-items:center;gap:16px}
-.nav .right .gh{color:var(--ink);opacity:.82;font-size:14.5px;display:inline-flex;align-items:center;gap:6px}
-.nav .right .gh:hover{opacity:1}
-.seg{display:inline-flex;background:rgba(0,0,0,.05);border-radius:980px;padding:2px}
-.seg button{font:inherit;font-size:12.5px;font-weight:500;border:0;background:transparent;color:var(--sub);
-  padding:4px 11px;border-radius:980px;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
-
-/* Buttons */
-.pill{display:inline-flex;align-items:center;gap:6px;background:var(--blue);color:#fff;border-radius:980px;
-  padding:12px 23px;font-size:17px;font-weight:400;border:0;cursor:pointer;transition:background .2s}
-.pill:hover{background:var(--blue-h)}
-.tlink{color:var(--link);font-size:17px;display:inline-flex;align-items:center;gap:3px}
-.tlink:hover{text-decoration:underline}
-.tlink .chev{font-size:19px;line-height:1}
-:focus-visible{outline:3px solid #0071e3;outline-offset:3px;border-radius:6px}
-
-/* Hero */
-.hero{text-align:center;padding:72px 0 10px;position:relative;overflow:hidden}
-.hero .kick{color:var(--blue);font-size:clamp(17px,2vw,21px);font-weight:600;letter-spacing:0}
-h1{font-size:clamp(42px,7.5vw,84px);line-height:1.04;letter-spacing:-.018em;margin-top:6px}
-.lede{font-size:clamp(19px,2.7vw,28px);line-height:1.32;color:var(--sub);margin:18px auto 0;max-width:24ch;font-weight:400}
-.hero .cta{display:flex;gap:30px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:28px}
-.hero-shot{margin:52px auto 0;position:relative;width:min(600px,94%)}
-.hero-shot::before{content:"";position:absolute;inset:-12% -18% 8%;z-index:-1;border-radius:50%;
-  background:radial-gradient(55% 55% at 50% 42%,rgba(0,113,227,.16),transparent 72%);filter:blur(6px)}
-.hero-shot img{width:100%;border-radius:20px;box-shadow:0 2px 6px rgba(0,0,0,.06),0 34px 60px -24px rgba(0,0,0,.3)}
-.badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:34px;color:var(--sub);font-size:14px}
-.badges span{display:inline-flex;align-items:center;gap:6px}
-.badges b{color:var(--ink);font-weight:500}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
-
-/* Sections */
-section{padding:clamp(72px,10vw,118px) 0}
-.sec2{background:var(--bg2)}
-.intro{text-align:center;max-width:720px;margin:0 auto clamp(44px,6vw,64px)}
-.intro .kick{color:var(--blue);font-size:19px;font-weight:600}
-h2{font-size:clamp(32px,5.2vw,56px);line-height:1.07;letter-spacing:-.015em;margin-top:8px}
-.intro p{font-size:clamp(18px,2.2vw,21px);color:var(--sub);margin-top:16px;line-height:1.4}
-.dark .intro .kick{color:#2997ff}
-
-/* Bento */
-.bento{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:var(--maxw);margin-inline:auto}
-.tile{background:var(--bg2);border-radius:26px;padding:38px 34px}
-section.sec2 .tile{background:#fff}
-.tile .ic{color:var(--blue);margin-bottom:20px}
-.tile .ic svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tile h3{font-size:23px;letter-spacing:-.01em;line-height:1.2}
-.tile p{color:var(--sub);font-size:16.5px;margin-top:9px;line-height:1.45}
-.tile.wide{grid-column:span 2}
-.tile.wide h3{font-size:26px}
-
-/* How */
-.how{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;max-width:960px;margin-inline:auto;text-align:center}
-.how .ic{width:60px;height:60px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;
-  background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);color:var(--blue)}
-.how .ic svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.how h3{font-size:21px;letter-spacing:-.01em}
-.how p{color:var(--sub);font-size:16.5px;margin-top:8px;line-height:1.45;max-width:30ch;margin-inline:auto}
-
-/* Gallery */
-.gallery{display:grid;grid-template-columns:1fr 1fr;gap:26px;max-width:var(--maxw);margin-inline:auto}
-figure{margin:0}
-.gallery img{width:100%;border-radius:18px;box-shadow:0 2px 6px rgba(0,0,0,.05),0 26px 50px -26px rgba(0,0,0,.28)}
-figcaption{text-align:center;margin-top:18px;font-size:16px;color:var(--ink);font-weight:500}
-figcaption span{display:block;color:var(--sub);font-weight:400;font-size:15px;margin-top:3px}
-
-/* Privacy - black */
-.dark{background:#000;color:#f5f5f7}
-.dark h2{color:#f5f5f7}
-.dark .intro p{color:#a1a1a6}
-.plist{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,6vw,80px);max-width:760px;margin:0 auto}
-.plist h3{font-size:15px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:#a1a1a6;margin-bottom:18px}
-.plist ul{list-style:none;margin:0;padding:0;display:grid;gap:15px}
-.plist li{display:flex;gap:13px;font-size:18px;color:#f5f5f7;line-height:1.35}
-.plist li svg{width:22px;height:22px;flex:none;margin-top:1px;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.yes{stroke:#2fd15c}.no{stroke:#86868b}
-.pnote{text-align:center;color:#a1a1a6;max-width:60ch;margin:48px auto 0;font-size:17px;line-height:1.5}
-.pnote b{color:#f5f5f7;font-weight:600}
-
-/* Deploy */
-.steps{max-width:720px;margin:0 auto;display:grid;gap:18px}
-.step{display:flex;gap:18px;align-items:flex-start;text-align:left}
-.step,.step>div:last-child{min-width:0} /* the commands scroll in their own box, the page does not */
-.step .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-size:15px;font-weight:600;display:grid;place-items:center;margin-top:1px}
-.step h3{font-size:19px;letter-spacing:-.01em}
-.step p{color:var(--sub);font-size:16.5px;margin-top:3px;line-height:1.45}
-pre{margin:16px 0 0;background:#1d1d1f;color:#f5f5f7;border-radius:16px;padding:20px 22px;overflow:auto;
-  font:14px/1.75 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:0}
-pre .c{color:#86868b}
-.center-cta{text-align:center;margin-top:48px}
-
-/* Footer */
-footer{background:var(--bg2);color:var(--sub);font-size:13px;line-height:1.5;padding:40px 0}
-.footrow{max-width:var(--maxw);margin-inline:auto;padding-inline:22px;display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;
-  border-top:1px solid var(--line);padding-top:22px;margin-top:0}
-.footrow a{color:var(--sub)}.footrow a:hover{color:var(--ink);text-decoration:underline}
-.footrow .sp{margin-left:auto}
-
-@media (max-width:900px){
-  .bento{grid-template-columns:1fr 1fr}.tile.wide{grid-column:span 2}
-  .how{grid-template-columns:1fr;gap:40px;max-width:360px}
-  .gallery{grid-template-columns:1fr;gap:20px}
-}
-@media (max-width:680px){
-  .nav .links{display:none}
-  .bento{grid-template-columns:1fr}.tile.wide{grid-column:span 1}
-  .plist{grid-template-columns:1fr;gap:34px;max-width:320px}
-  .lede{max-width:none}
-}
+@media(max-width:480px){header a.jump{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 
-<header>
-  <div class="nav">
-    <a class="brand" href="#top" aria-label="HomeHours">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#1b64be"/><path d="M13 31 32 14l19 17v17a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4z" fill="#fff"/><path d="M32 27v10l7 4" fill="none" stroke="#f47230" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      HomeHours
-    </a>
-    <nav class="links" aria-label="Sections">
-      <a href="#features"><span class="en">Features</span><span class="vi">Tính năng</span></a>
-      <a href="#how"><span class="en">How it works</span><span class="vi">Cách hoạt động</span></a>
-      <a href="#privacy"><span class="en">Privacy</span><span class="vi">Riêng tư</span></a>
-      <a href="#deploy"><span class="en">Deploy</span><span class="vi">Tự dựng</span></a>
-    </nav>
-    <div class="right">
-      <div class="seg" role="group" aria-label="Language / Ngôn ngữ">
-        <button type="button" data-lang="en" aria-pressed="true">EN</button>
-        <button type="button" data-lang="vi" aria-pressed="false">VI</button>
+<div class="hero">
+  <div class="top">
+    <header>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#1b64be"/><path d="M13 31 32 14l19 17v17a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4z" fill="#fff"/><path d="M32 27v10l7 4" fill="none" stroke="#f47230" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>HomeHours
+      <div class="lang" role="group" aria-label="Language / Ngôn ngữ">
+        <button type="button" data-lang="en">EN</button>
+        <button type="button" data-lang="vi">VI</button>
       </div>
-      <a class="gh" href="https://github.com/nminhducit/HomeHours" target="_blank" rel="noopener">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48l-.01-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.36 1.09 2.94.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85l-.01 2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
-        GitHub
-      </a>
-    </div>
+      <a class="jump" href="#install"><span class="en">Install</span><span class="vi">Cách cài</span></a>
+      <a href="https://github.com/nminhducit/HomeHours">GitHub</a>
+    </header>
+    <h1><span class="en">Send one line.</span><span class="en">Their PC</span><span class="en">follows it.</span><span class="vi">Nhắn một câu,</span><span class="vi">máy của con</span><span class="vi">làm theo.</span></h1>
+    <p class="lede"><span class="en">Set study and play hours for your child's Windows PC from Telegram. Free, and the log stays in your family's own account.</span><span class="vi">Đặt giờ học, giờ chơi cho máy Windows của con ngay trong Telegram. Miễn phí, nhật ký nằm trong tài khoản của nhà bạn.</span></p>
   </div>
-</header>
+  <svg class="scene" viewBox="0 0 1440 900" role="group"></svg>
+  <div class="day">
+    <p class="flag"><b></b><span></span></p>
+    <div class="track"></div>
+    <div class="needle"></div>
+    <input type="range" min="360" max="1439" value="1060">
+    <div class="hours" aria-hidden="true"><span>6:00</span><span>9:00</span><span>12:00</span><span>15:00</span><span>18:00</span><span>21:00</span><span>24:00</span></div>
+  </div>
+  <div class="phone">
+    <div class="chat-head"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#1b64be"/><path d="M13 31 32 14l19 17v17a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4z" fill="#fff"/><path d="M32 27v10l7 4" fill="none" stroke="#f47230" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><div>HomeHours<span class="en">the parent's phone</span><span class="vi">điện thoại của bố mẹ</span></div></div>
+    <div class="chat" aria-live="polite" tabindex="0" role="log" aria-label="Telegram"></div>
+    <div class="commands"></div>
+  </div>
+</div>
 
-<main id="top">
-
-  <!-- Hero -->
-  <section class="hero">
-    <div class="wrap">
-      <p class="kick"><span class="en">Free &amp; open source. Self-hosted.</span><span class="vi">Miễn phí &amp; mã nguồn mở. Tự lưu trữ.</span></p>
-      <h1><span class="en">Screen time,<br>done right.</span><span class="vi">Giờ dùng máy,<br>đúng cách.</span></h1>
-      <p class="lede"><span class="en">Firm limits and web filtering for your child's PC - with real privacy. Run it from Telegram.</span><span class="vi">Giới hạn chặt chẽ và lọc web cho máy của con - mà vẫn tôn trọng riêng tư. Điều khiển qua Telegram.</span></p>
-      <div class="cta">
-        <a class="pill" href="#deploy"><span class="en">Deploy your own</span><span class="vi">Tự dựng ngay</span></a>
-        <a class="tlink" href="https://github.com/nminhducit/HomeHours" target="_blank" rel="noopener"><span class="en">View the code</span><span class="vi">Xem mã nguồn</span> <span class="chev">›</span></a>
+<main>
+  <section id="log">
+    <div class="w">
+      <h2><span class="en">See what they use.</span><span class="en">Never what they say.</span><span class="vi">Biết con làm gì.</span><span class="vi">Không đọc con nhắn gì.</span></h2>
+      <p class="intro"><span class="en">One evening of An, the way parents see it.</span><span class="vi">Một buổi tối của An, đúng như bố mẹ xem được.</span></p>
+      <div class="evening">
+        <div class="grid" aria-hidden="true"><i data-g="17:00"></i><i data-g="18:00"></i><i data-g="19:00"></i><i data-g="20:00"></i><i data-g="21:00"></i></div>
+        <div class="use"><p><b>Minecraft</b><span class="en">58 min, app name</span><span class="vi">58 phút, tên ứng dụng</span></p><i style="width:24.2%;margin-left:.8%;background:var(--play)"></i></div>
+        <div class="use" style="padding-left:51.7%"><p><b><span class="en">Fractions, lesson 4</span><span class="vi">Toán 7, bài 4</span></b><span class="en">41 min, page title</span><span class="vi">41 phút, tiêu đề trang</span></p><i style="width:35.4%;background:var(--study)"></i></div>
+        <div class="use" style="padding-left:68.8%"><p><b>Word</b><span class="en">1 h 10, app name</span><span class="vi">1 giờ 10, tên ứng dụng</span></p><i style="width:93.5%;background:var(--study)"></i></div>
       </div>
-      <div class="hero-shot">
-        <img src="images/report.jpg" width="906" height="550" alt="HomeHours report screen showing a weekly study and play breakdown">
+      <div class="never">
+        <div><small><span class="en">Never recorded</span><span class="vi">Không ghi</span></small><span class="en">key presses</span><span class="vi">phím con bấm</span></div>
+        <div><small><span class="en">Never captured</span><span class="vi">Không chụp</span></small><span class="en">the screen</span><span class="vi">màn hình</span></div>
+        <div><small><span class="en">Never read</span><span class="vi">Không đọc</span></small><span class="en">messages</span><span class="vi">tin nhắn</span></div>
+        <div><small><span class="en">Never collected</span><span class="vi">Không lấy</span></small><span class="en">names of open files</span><span class="vi">tên file con mở</span></div>
       </div>
-      <div class="badges">
-        <span><i class="dot"></i><b>0đ</b> · <span class="en">Free</span><span class="vi">Miễn phí</span></span>
-        <span>·</span><span>AGPL-3.0</span>
-        <span>·</span><span>Windows 10 / 11</span>
-        <span>·</span><span>Cloudflare + Telegram</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- Features / bento -->
-  <section id="features" class="sec2">
-    <div class="wrap">
-      <div class="intro">
-        <p class="kick"><span class="en">Why HomeHours</span><span class="vi">Vì sao HomeHours</span></p>
-        <h2><span class="en">Firm limits.<br>Real privacy.</span><span class="vi">Giới hạn chặt chẽ.<br>Riêng tư thật sự.</span></h2>
-        <p><span class="en">Everything a parent needs - and nothing a child's privacy doesn't.</span><span class="vi">Đủ thứ bố mẹ cần - và không gì xâm phạm sự riêng tư của con.</span></p>
-      </div>
-      <div class="bento">
-        <div class="tile wide">
-          <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
-          <h3><span class="en">Transparent, never spyware</span><span class="vi">Minh bạch, không gián điệp</span></h3>
-          <p><span class="en">Records app names, web page titles and times. Never keystrokes, screenshots, the webcam or message contents. A child deserves privacy too.</span><span class="vi">Chỉ ghi tên ứng dụng, tiêu đề trang web và thời lượng. Không bao giờ ghi phím gõ, ảnh màn hình, webcam hay nội dung tin nhắn. Con cũng xứng đáng có sự riêng tư.</span></p>
-        </div>
-        <div class="tile">
-          <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
-          <h3><span class="en">Free forever</span><span class="vi">Miễn phí mãi mãi</span></h3>
-          <p><span class="en">Runs on the free tiers of Cloudflare and Telegram. No subscription, no card.</span><span class="vi">Chạy trên gói miễn phí của Cloudflare và Telegram. Không thuê bao, không cần thẻ.</span></p>
-        </div>
-        <div class="tile">
-          <div class="ic"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4L3 21l1.1-3.3A8.4 8.4 0 1 1 21 11.5z"/></svg></div>
-          <h3><span class="en">Run from Telegram</span><span class="vi">Điều khiển qua Telegram</span></h3>
-          <p><span class="en">Lock, unlock, grant time and see the day - from a chat, plus a web page.</span><span class="vi">Khoá, mở, cho thêm giờ và xem cả ngày - từ khung chat, kèm một trang web.</span></p>
-        </div>
-        <div class="tile">
-          <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/></svg></div>
-          <h3><span class="en">Schedules &amp; filtering</span><span class="vi">Lịch &amp; bộ lọc</span></h3>
-          <p><span class="en">Study and play windows, a daily cap, blocked sites and apps, adult-content filtering.</span><span class="vi">Khung giờ học và chơi, giới hạn mỗi ngày, chặn trang và ứng dụng, lọc nội dung người lớn.</span></p>
-        </div>
-        <div class="tile">
-          <div class="ic"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3M17 6l2.5 2.5M14.5 8.5 17 11"/></svg></div>
-          <h3><span class="en">The parent holds the key</span><span class="vi">Bố mẹ giữ chìa khoá</span></h3>
-          <p><span class="en">Tamper-resistant against the child, yet always removable by the parent. Nothing hidden.</span><span class="vi">Chống can thiệp từ phía con, nhưng bố mẹ luôn gỡ được. Không giấu giếm gì.</span></p>
+      <div class="aware">
+        <h3><span class="en">Does the child know?</span><span class="vi">Con có biết không?</span></h3>
+        <div>
+          <p><span class="en">Notes on the PC never name HomeHours or mention monitoring. The program still shows in Task Manager and in the list of installed apps. Telling your child or not is up to you.</span><span class="vi">Thông báo trên máy không nêu tên HomeHours và không nhắc tới việc theo dõi. Phần mềm vẫn hiện trong Task Manager và danh sách ứng dụng. Nói với con hay không là việc của bạn.</span></p>
+          <p><span class="en">The log is kept 180 days in your own free Cloudflare account. The author of HomeHours cannot read it.</span><span class="vi">Nhật ký giữ 180 ngày trong tài khoản Cloudflare miễn phí của chính bạn. Người làm ra HomeHours không đọc được.</span></p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- How it works -->
-  <section id="how">
-    <div class="wrap">
-      <div class="intro">
-        <p class="kick"><span class="en">How it works</span><span class="vi">Cách hoạt động</span></p>
-        <h2><span class="en">Three small pieces,<br>all yours.</span><span class="vi">Ba mảnh nhỏ,<br>đều của bạn.</span></h2>
-        <p><span class="en">No company in the middle. Each family runs its own private copy.</span><span class="vi">Không có công ty nào ở giữa. Mỗi gia đình chạy một bản riêng.</span></p>
-      </div>
-      <div class="how">
-        <div>
-          <div class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18.5h4"/></svg></div>
-          <h3><span class="en">Parents</span><span class="vi">Bố mẹ</span></h3>
-          <p><span class="en">A Telegram bot and a web page to set rules and watch the day.</span><span class="vi">Một bot Telegram và một trang web để đặt luật và theo dõi.</span></p>
-        </div>
-        <div>
-          <div class="ic"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-7.97A6 6 0 0 1 18 9.2 3.5 3.5 0 0 1 17.5 18z"/></svg></div>
-          <h3><span class="en">Your Cloudflare</span><span class="vi">Cloudflare của bạn</span></h3>
-          <p><span class="en">A Worker and database on your own free account. Your data, nobody else's.</span><span class="vi">Một Worker và cơ sở dữ liệu trên tài khoản miễn phí của bạn. Dữ liệu của riêng bạn.</span></p>
-        </div>
-        <div>
-          <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
-          <h3><span class="en">Child's PC</span><span class="vi">Máy của con</span></h3>
-          <p><span class="en">A tiny Windows agent that quietly enforces the rules.</span><span class="vi">Một agent Windows nhỏ lặng lẽ thực thi luật.</span></p>
-        </div>
-      </div>
+  <section id="bypass">
+    <div class="w">
+      <h2><span class="en">They will try to get around it.</span><span class="vi">Con sẽ thử lách.</span></h2>
+      <dl>
+        <div><dt><span class="en">Unplug the network</span><span class="vi">Rút mạng</span></dt><dd><span class="en">The schedule keeps running. The bot reports lost contact after 5 to 10 minutes.</span><span class="vi">Lịch vẫn chạy. Bot báo mất liên lạc sau 5 đến 10 phút.</span></dd></div>
+        <div><dt><span class="en">Turn on a VPN</span><span class="vi">Bật VPN</span></dt><dd><span class="en">It cannot connect, and the parents are told.</span><span class="vi">Không kết nối được, bố mẹ được báo.</span></dd></div>
+        <div><dt><span class="en">Change the PC clock</span><span class="vi">Đổi giờ máy tính</span></dt><dd><span class="en">The schedule does not move. HomeHours keeps its own time.</span><span class="vi">Lịch không đổi theo. HomeHours giữ giờ riêng.</span></dd></div>
+        <div><dt><span class="en">End it in Task Manager</span><span class="vi">Tắt trong Task Manager</span></dt><dd><span class="en">It is back after 2 seconds. Five times in one minute locks the PC.</span><span class="vi">Tự bật lại sau 2 giây. Tắt 5 lần trong một phút thì máy khoá.</span></dd></div>
+        <div><dt><span class="en">Another browser, incognito</span><span class="vi">Trình duyệt lạ, cửa sổ ẩn danh</span></dt><dd><span class="en">Unknown browsers are closed, incognito windows are switched off.</span><span class="vi">Trình duyệt lạ bị đóng, cửa sổ ẩn danh bị tắt.</span></dd></div>
+        <div><dt>Safe Mode</dt><dd><span class="en">The PC locks.</span><span class="vi">Máy khoá.</span></dd></div>
+        <div><dt><span class="en">Reinstall Windows, boot from USB</span><span class="vi">Cài lại Windows, chạy từ USB</span></dt><dd><span class="en">No software can stop this. A BIOS password does. The bot still reports lost contact.</span><span class="vi">Không phần mềm nào cản được. Đặt mật khẩu BIOS để chặn. Máy mất liên lạc thì bot vẫn báo.</span></dd></div>
+      </dl>
     </div>
   </section>
 
-  <!-- Gallery -->
-  <section id="screens" class="sec2">
-    <div class="wrap">
-      <div class="intro">
-        <p class="kick"><span class="en">A closer look</span><span class="vi">Nhìn gần hơn</span></p>
-        <h2><span class="en">Clear. Calm. Quick.</span><span class="vi">Rõ ràng. Nhẹ nhàng. Nhanh.</span></h2>
+  <section id="install">
+    <svg class="sunrise" viewBox="0 0 1440 430" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><radialGradient id="sunrise-glow"><stop offset="0" stop-color="#fff6df"/><stop offset=".3" stop-color="#ffe2ae" stop-opacity=".75"/><stop offset="1" stop-color="#ffd091" stop-opacity="0"/></radialGradient></defs><circle cx="1090" cy="330" r="260" fill="url(#sunrise-glow)"/><circle cx="1090" cy="330" r="46" fill="#fff8e6"/></svg>
+    <div class="w">
+      <h2><span class="en">Install once.</span><span class="en">From tomorrow, just text.</span><span class="vi">Cài một lần.</span><span class="vi">Từ sáng mai chỉ cần nhắn.</span></h2>
+      <ol>
+        <li><b><span class="en">Download first</span><span class="vi">Tải trước</span></b><h3>Build Tools for Visual Studio</h3><p><span class="en">Tick .NET desktop build tools. Free, but a large download. It turns the source code into HomeHours.exe.</span><span class="vi">Chọn mục .NET desktop build tools. Miễn phí nhưng khá nặng, dùng để tạo HomeHours.exe từ mã nguồn.</span></p></li>
+        <li><b><span class="en">10 minutes</span><span class="vi">10 phút</span></b><h3><span class="en">Create your family's bot</span><span class="vi">Dựng bot của nhà bạn</span></h3><p><span class="en">Send /newbot to @BotFather for a token, then double-click setup.cmd and follow it. Needs a free Cloudflare account, no card.</span><span class="vi">Nhắn /newbot cho @BotFather để lấy token, rồi bấm đúp setup.cmd và làm theo. Cần tài khoản Cloudflare miễn phí, không cần thẻ.</span></p></li>
+        <li><b><span class="en">2 minutes</span><span class="vi">2 phút</span></b><h3><span class="en">Install on each child's PC</span><span class="vi">Cài lên mỗi máy của con</span></h3><p><span class="en">Send the bot /pair, open the address it returns on the child's PC and run HomeHours.exe. Windows will warn you, because the program is not code-signed.</span><span class="vi">Nhắn bot "thêm máy", mở địa chỉ bot đưa trên máy của con, chạy HomeHours.exe. Windows sẽ cảnh báo vì phần mềm chưa ký số.</span></p></li>
+      </ol>
+      <p class="status"><span class="en"><b>HomeHours is still early.</b> The automated tests pass, but it has not been proven on a real child's PC yet. Do the checks after installing before you rely on it.</span><span class="vi"><b>HomeHours còn ở giai đoạn đầu.</b> Các bài kiểm tra tự động đều đạt, nhưng chưa được kiểm chứng trên máy một đứa trẻ thật. Hãy làm phần kiểm tra sau khi cài trước khi tin vào nó.</span></p>
+      <div class="actions">
+        <a class="en" href="https://github.com/nminhducit/HomeHours#install">Open the install guide</a><a class="vi" href="https://github.com/nminhducit/HomeHours/blob/main/README.vi.md#cài-đặt">Mở hướng dẫn cài</a>
+        <a class="second" href="https://github.com/nminhducit/HomeHours"><span class="en">See the source code</span><span class="vi">Xem mã nguồn</span></a>
       </div>
-      <div class="gallery">
-        <figure>
-          <img src="images/schedule.jpg" width="906" height="615" alt="Weekly schedule of study and play windows">
-          <figcaption><span class="en">Weekly schedule</span><span class="vi">Lịch hằng tuần</span><span><span class="en">Study and play windows, with a daily cap.</span><span class="vi">Khung giờ học và chơi, kèm giới hạn mỗi ngày.</span></span></figcaption>
-        </figure>
-        <figure>
-          <img src="images/report.jpg" width="906" height="550" alt="Daily and weekly usage report">
-          <figcaption><span class="en">Reports</span><span class="vi">Báo cáo</span><span><span class="en">Daily and weekly usage, by app and web page.</span><span class="vi">Thời lượng ngày và tuần, theo ứng dụng và trang web.</span></span></figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- Privacy - black -->
-  <section id="privacy" class="dark">
-    <div class="wrap">
-      <div class="intro">
-        <p class="kick"><span class="en">Built on trust</span><span class="vi">Dựa trên niềm tin</span></p>
-        <h2><span class="en">Guidance,<br>not surveillance.</span><span class="vi">Đồng hành,<br>không giám sát.</span></h2>
-      </div>
-      <div class="plist">
-        <div>
-          <h3><span class="en">What it records</span><span class="vi">Những gì được ghi</span></h3>
-          <ul>
-            <li><svg class="yes" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><span class="en">App names and how long they're used</span><span class="vi">Tên ứng dụng và thời lượng dùng</span></li>
-            <li><svg class="yes" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><span class="en">Web page titles in Chrome &amp; Edge</span><span class="vi">Tiêu đề trang web trên Chrome &amp; Edge</span></li>
-            <li><svg class="yes" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><span class="en">Kept ~180 days, only in your Cloudflare</span><span class="vi">Giữ ~180 ngày, chỉ trên Cloudflare của bạn</span></li>
-          </ul>
-        </div>
-        <div>
-          <h3><span class="en">What it never records</span><span class="vi">Những gì không bao giờ ghi</span></h3>
-          <ul>
-            <li><svg class="no" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="en">Keystrokes or passwords</span><span class="vi">Phím gõ hay mật khẩu</span></li>
-            <li><svg class="no" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="en">Screenshots or the webcam</span><span class="vi">Ảnh màn hình hay webcam</span></li>
-            <li><svg class="no" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="en">Message or document contents</span><span class="vi">Nội dung tin nhắn hay tài liệu</span></li>
-          </ul>
-        </div>
-      </div>
-      <p class="pnote"><span class="en">The software stays discoverable, the parent can always uninstall it with their key, and the author has <b>no backdoor</b> into your family's data - it lives only in your account.</span><span class="vi">Phần mềm không ẩn mình, bố mẹ luôn gỡ được bằng mã của mình, và người làm ra nó <b>không có cửa hậu</b> vào dữ liệu nhà bạn - dữ liệu chỉ nằm trong tài khoản của bạn.</span></p>
-    </div>
-  </section>
-
-  <!-- Deploy -->
-  <section id="deploy">
-    <div class="wrap">
-      <div class="intro">
-        <p class="kick"><span class="en">Get started</span><span class="vi">Bắt đầu</span></p>
-        <h2><span class="en">Yours in ~10 minutes.</span><span class="vi">Có ngay trong ~10 phút.</span></h2>
-        <p><span class="en">Two free accounts, two free tools, one command. No credit card.</span><span class="vi">Hai tài khoản miễn phí, hai công cụ miễn phí, một câu lệnh. Không cần thẻ.</span></p>
-      </div>
-      <div class="steps">
-        <div class="step">
-          <div class="n">1</div>
-          <div>
-            <h3><span class="en">Create the free accounts</span><span class="vi">Tạo tài khoản miễn phí</span></h3>
-            <p><span class="en">A Cloudflare account, and a Telegram bot via @BotFather. On your PC: Node.js and Build Tools for Visual Studio (.NET desktop build tools).</span><span class="vi">Một tài khoản Cloudflare, và một bot Telegram qua @BotFather. Trên máy của bạn: Node.js và Build Tools for Visual Studio (.NET desktop build tools).</span></p>
-          </div>
-        </div>
-        <div class="step">
-          <div class="n">2</div>
-          <div>
-            <h3><span class="en">Clone and run the setup</span><span class="vi">Clone và chạy lệnh cài</span></h3>
-            <p><span class="en">It builds the agent, creates the database and deploys - all in one go.</span><span class="vi">Nó tự build agent, tạo cơ sở dữ liệu và deploy - tất cả một lần.</span></p>
-            <pre><span class="c"># clone &amp; deploy</span>
-git clone https://github.com/nminhducit/HomeHours
-cd HomeHours/server
-node deploy.mjs</pre>
-          </div>
-        </div>
-        <div class="step">
-          <div class="n">3</div>
-          <div>
-            <h3><span class="en">Open the link on your phone</span><span class="vi">Mở liên kết trên điện thoại</span></h3>
-            <p><span class="en">Tap the link it prints to claim management, then set up the child's PC from the bot.</span><span class="vi">Bấm liên kết nó in ra để nhận quyền quản lý, rồi cài lên máy con từ bot.</span></p>
-          </div>
-        </div>
-      </div>
-      <div class="center-cta">
-        <a class="tlink" href="https://github.com/nminhducit/HomeHours#readme" target="_blank" rel="noopener"><span class="en">Read the full guide</span><span class="vi">Đọc hướng dẫn đầy đủ</span> <span class="chev">›</span></a>
-      </div>
+      <footer><span>Copyright © 2027 <a href="https://github.com/nminhducit">@nminhducit</a></span><span><span class="en">Licensed under AGPL-3.0</span><span class="vi">Giấy phép AGPL-3.0</span></span><span>Windows 10 / 11</span></footer>
     </div>
   </section>
 </main>
 
-<footer>
-  <div class="footrow">
-    <span>Copyright © 2027 <a href="https://github.com/nminhducit">@nminhducit</a>. <span class="en">Licensed under AGPL-3.0.</span><span class="vi">Giấy phép AGPL-3.0.</span></span>
-    <span class="sp"></span>
-    <a href="https://github.com/nminhducit/HomeHours" target="_blank" rel="noopener">GitHub</a>
-    <a href="https://github.com/nminhducit/HomeHours#readme" target="_blank" rel="noopener">README (EN)</a>
-    <a href="https://github.com/nminhducit/HomeHours/blob/main/README.vi.md" target="_blank" rel="noopener">Tiếng Việt</a>
-  </div>
-</footer>
-
 <script>
-(function(){
-  var btns = document.querySelectorAll('.seg button');
-  function set(lang){
-    document.documentElement.lang = lang;
-    try{ localStorage.setItem('hh-lang', lang); }catch(e){}
-    btns.forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.lang === lang)); });
+const $ = (selector) => document.querySelector(selector);
+const all = (selector) => document.querySelectorAll(selector);
+const clock = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+
+/* ----- words: the bot's come from server/src/i18n.js, the child's screen from agent/src/Text.cs; "|" breaks a line ----- */
+const WORDS = {
+  en: {
+    title: 'HomeHours - parental controls for Windows, run from Telegram',
+    scene: "An's house. The PC shows through the window.", slider: 'Drag to change the time of day',
+    lockedByParent: 'Your parents locked the PC', playedOut: 'Play time is over for today', notYet: "It's not PC time yet", doneToday: 'PC time is over for today',
+    reopenAt: (time, tomorrow, study) => `It opens again at ${time}${tomorrow ? ' tomorrow' : ''}${study ? ' for studying' : ''}.`,
+    ask: 'Ask for 15 min', askSent: 'Sent to your parents.', askRefused: "Your parents didn't add|more time for now.",
+    warnLock: (n) => `${n} min until the PC locks.|Save your work.`, warnStudy: (n) => `${n} min until study time.|Games will close.`, closed: "It's study time,|so Minecraft was closed.",
+    site: 'geogebra.org', lesson: 'Fractions, lesson 4',
+    modes: { study: 'Study time', play: 'Play time', extra: 'Bonus time' }, left: (n) => `, ${n} min left`,
+    opened: '👋 An just turned on the PC at 17:02.', undo: 'Undo', undone: '↩️ An: restored to before.',
+    okLock: '✅ An: locked for the rest of today.', okUnlock: '✅ An: unlocked - back to the normal schedule.', okExtra: (n) => `✅ An: added ${n} min, not counted against play time.`,
+    noChange: 'An: already set that way - nothing changed.',
+    wants: 'An is asking for 15 more min\nReason: Homework', give: 'Give 15 min', no: 'No', gave: '✅ Mom: 15 min', refused: '✖️ Mom: no',
+    status: { study: '📘 In study time', play: '🎮 In play time', extra: '🎁 Using bonus time from parents', locked: '🔒 PC is locked' },
+    today: (study, play) => `\nToday: study ${study} min, play ${play} min (up to 60 min)`,
+    commands: [['/lock', 'lock'], ['/add 30', 'extra'], ['/unlock', 'unlock'], ['/menu', 'status']],
+  },
+  vi: {
+    title: 'HomeHours - quản lý giờ dùng máy của con qua Telegram',
+    scene: 'Nhà của An, nhìn qua cửa sổ thấy máy tính.', slider: 'Kéo để đổi giờ trong ngày',
+    lockedByParent: 'Bố mẹ đã khoá máy', playedOut: 'Hết giờ chơi hôm nay', notYet: 'Chưa tới giờ dùng máy', doneToday: 'Hết giờ dùng máy hôm nay',
+    reopenAt: (time, tomorrow, study) => `Máy mở lại lúc ${time}${tomorrow ? ' ngày mai' : ''}${study ? ' để học' : ''}.`,
+    ask: 'Xin 15 phút', askSent: 'Đã gửi cho bố mẹ.', askRefused: 'Bố mẹ chưa cho|thêm giờ lần này.',
+    warnLock: (n) => `Còn ${n} phút nữa máy khoá.|Lưu bài nhé.`, warnStudy: (n) => `Còn ${n} phút nữa tới giờ học.|Game sẽ đóng.`, closed: 'Đang giờ học nên|Minecraft đã được đóng.',
+    site: 'olm.vn', lesson: 'Toán 7, bài 4',
+    modes: { study: 'Giờ học', play: 'Giờ chơi', extra: 'Được cho thêm' }, left: (n) => `, còn ${n} phút`,
+    opened: '👋 An vừa mở máy lúc 17:02.', undo: 'Hoàn tác', undone: '↩️ An: đã trả lại như trước.',
+    okLock: '✅ An: khoá máy tới hết hôm nay.', okExtra: (n) => `✅ An: thêm ${n} phút, không trừ vào giờ chơi.`,
+    wants: 'An xin thêm 15 phút\nLý do: Làm bài tập', give: 'Cho 15 phút', no: 'Không', gave: '✅ Mẹ: cho 15 phút', refused: '✖️ Mẹ: không',
+    status: { study: '📘 Đang trong giờ học', play: '🎮 Đang trong giờ chơi', extra: '🎁 Đang dùng giờ bố mẹ cho thêm', locked: '🔒 Máy đang khoá' },
+    today: (study, play) => `\nHôm nay: học ${study} phút, chơi ${play} phút (tối đa 60 phút)`,
+    say: '💬 Sẽ hiện trên màn hình của An: "xuống ăn cơm nhé"', said: 'Bố mẹ nhắn:|xuống ăn cơm nhé',
+    commands: [['khoá máy ngay', 'lock'], ['cho An thêm 30 phút', 'extra'], ['nhắn con: xuống ăn cơm nhé', 'say'], ['con đang làm gì', 'status']],
+  },
+};
+let w = WORDS[document.documentElement.lang] || WORDS.en;
+
+/* ----- the rules: a school day from server/src/rules.js, decided the way agent/src/Schedule.cs does ----- */
+const STUDY = [[1140, 1260]], PLAY = [[1020, 1140], [1260, 1290]], MAX_PLAY = 60;
+const START = 1060;
+const within = (periods, m) => periods.some(([from, to]) => m >= from && m < to);
+let now = START, rules, minutes, message, asked, messageTimer;
+
+function plan() {
+  let played = 0;
+  minutes = Array.from({ length: 1440 }, (_, m) => {
+    const mode = rules.lockFrom != null && m >= rules.lockFrom ? 'parent'
+      : rules.extra && m >= rules.extra[0] && m < rules.extra[1] ? 'extra'
+      : within(STUDY, m) ? 'study'
+      : within(PLAY, m) && played < MAX_PLAY ? 'play' : 'off';
+    return { mode, played: mode === 'play' ? played++ : played };
+  });
+}
+const isLocked = (mode) => mode === 'parent' || mode === 'off';
+function reopening() {
+  const next = minutes.findIndex(({ mode }, m) => m >= now && !isLocked(mode));
+  return next < 0 ? w.reopenAt('17:00', true, false) : w.reopenAt(clock(next), false, minutes[next].mode === 'study');
+}
+/* Minutes until the mode changes, and what comes then. */
+function ahead() {
+  const { mode } = minutes[now];
+  let m = now;
+  while (m < 1440 && minutes[m].mode === mode) m++;
+  return [m - now, minutes[m]?.mode || 'off'];
+}
+
+/* ----- the sky: minute of the day, then its colors at the top, in the middle, at the horizon ----- */
+const SKY = [
+  [0, '#060a1c', '#0d1633', '#1b2a50'], [300, '#0c1634', '#1d3158', '#44597f'], [360, '#34588c', '#8fa0ae', '#ffc48c'],
+  [450, '#76b0dc', '#aed6ea', '#fdebc8'], [720, '#62a9e0', '#9fd0ee', '#dcf0f5'], [960, '#6caada', '#b5d5e2', '#f8e2b6'],
+  [1035, '#24508a', '#b0806f', '#ffc070'], [1070, '#16356a', '#a5605a', '#ffa04a'], [1110, '#10254d', '#3c4a68', '#d07c4e'],
+  [1170, '#0a1533', '#17274e', '#3d4d72'], [1260, '#070d24', '#101c3f', '#22335c'], [1440, '#060a1c', '#0d1633', '#1b2a50'],
+];
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const mix = (a, b, k) => '#' + rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * k).toString(16).padStart(2, '0')).join('');
+const brightness = (hex) => { const [r, g, b] = rgb(hex); return (.299 * r + .587 * g + .114 * b) / 255; };
+function skyAt(m) {
+  const i = SKY.findIndex(([at]) => at > m), a = SKY[i - 1], b = SKY[i], k = (m - a[0]) / (b[0] - a[0]);
+  return [1, 2, 3].map((j) => mix(a[j], b[j], k));
+}
+
+/* ----- the street: tube houses with water tanks, aerials and tin roofs, the same ones on every visit ----- */
+let seed = 7;
+const random = (from, to) => { seed = seed * 16807 % 2147483647; return from + (to - from) * seed / 2147483647; };
+function houses(from, to, base, low, high, withWindows) {
+  let shape = '', windows = '';
+  for (let x = from; x < to;) {
+    const width = random(44, 78), height = random(low, high), y = base - height, roof = random(0, 1);
+    shape += `M${x} 900V${y}h${width}V900z`;
+    if (roof < .3) shape += `M${x + width * .12} ${y}v-24h${width * .42}v24z`;
+    if (roof > .25 && roof < .62) shape += `M${x + width * .56} ${y - 9}v-15q0-5 5-5h13q5 0 5 5v15zM${x + width * .6} ${y}v-10h2.5v10zM${x + width * .6 + 15} ${y}v-10h2.5v10z`;
+    if (roof > .55 && roof < .8) shape += `M${x + width * .3} ${y}v-34h2v34zM${x + width * .3 - 9} ${y - 31}h20v2h-20zM${x + width * .3 - 6} ${y - 23}h14v2h-14z`;
+    if (roof > .8) shape += `M${x - 4} ${y}l${width * .5 + 4} -20l${width * .5 + 4} 20z`;
+    if (withWindows) for (let row = 0; row < Math.floor(height / 42); row++) for (let col = 0; col < 2; col++) {
+      const sleep = random(0, 1);
+      if (sleep < .62) windows += `<rect class="lit" data-sleep="${sleep.toFixed(2)}" x="${(x + width * (.17 + col * .4)).toFixed(1)}" y="${(y + 16 + row * 42).toFixed(1)}" width="${(width * .24).toFixed(1)}" height="19"/>`;
+    }
+    x += width + (random(0, 1) < .18 ? random(6, 20) : 0);
   }
-  btns.forEach(function(b){ b.addEventListener('click', function(){ set(b.dataset.lang); }); });
-  set(document.documentElement.lang === 'vi' ? 'vi' : 'en');
-})();
+  return [shape, windows];
+}
+const [farHouses] = houses(-900, 2340, 820, 110, 225);
+const [leftHouses, leftWindows] = houses(-900, 470, 830, 90, 205, true);
+const [rightHouses, rightWindows] = houses(1010, 2340, 830, 90, 215, true);
+const stars = Array.from({ length: 130 }, () => `<circle cx="${random(-700, 2140).toFixed(0)}" cy="${random(0, 480).toFixed(0)}" r="${random(.7, 1.9).toFixed(1)}"/>`).join('');
+const palm = (x, scale) => `<g transform="translate(${x} 832) scale(${scale})"><path d="M-3 0Q2-70-2-150h6Q8-70 4 0z"/>${[-155, -125, -100, -70, -40, -15, 8].map((a) => `<path transform="translate(1 -150) rotate(${a + 72})" d="M0 0q26-24 62-6q-34-4-62 6z"/>`).join('')}</g>`;
+const gameGround = Array.from({ length: 24 }, (_, x) => {
+  const y = Math.round(9 + 1.6 * Math.sin(x / 3.2) + .9 * Math.sin(x / 1.4 + 1));
+  return `<path fill="#69b05c" d="M${x} ${y}h1.05v1.05h-1.05z"/><path fill="#8a6238" d="M${x} ${y + 1}h1.05v1.05h-1.05z"/><path fill="#6d7780" d="M${x} ${y + 2}h1.05v14h-1.05z"/>`;
+}).join('');
+const clockMarks = Array.from({ length: 12 }, (_, i) => `<path d="M740 ${i % 3 ? 294 : 293}v${i % 3 ? 4 : 8}" transform="rotate(${i * 30} 740 330)"/>`).join('');
+
+$('.scene').innerHTML = `
+<defs>
+  <radialGradient id="sun-glow"><stop offset="0" stop-color="#ffe9b8" stop-opacity=".95"/><stop offset=".25" stop-color="#ffc56e" stop-opacity=".5"/><stop offset="1" stop-color="#ff9d4d" stop-opacity="0"/></radialGradient>
+  <radialGradient id="screen-glow"><stop class="glow" offset="0"/><stop class="glow" offset="1" stop-opacity="0"/></radialGradient>
+  <clipPath id="room-clip"><rect x="553" y="452" width="374" height="238" rx="4"/></clipPath>
+  <clipPath id="screen-clip"><rect x="630" y="482" width="256" height="146" rx="3"/></clipPath>
+</defs>
+<g class="stars" fill="#fff">${stars}</g>
+<g class="sun"><circle r="190" fill="url(#sun-glow)"/><circle r="36" fill="#fff1cf"/></g>
+<g class="moon"><circle r="29" fill="#f4eed9"/><circle cx="-9" cy="-7" r="6" fill="#ddd5bb"/><circle cx="8" cy="9" r="8" fill="#ddd5bb"/><circle cx="12" cy="-10" r="4" fill="#ddd5bb"/></g>
+<path class="far" d="${farHouses}"/><path class="near" d="${leftHouses}${rightHouses}"/><g fill="#ffd488">${leftWindows}${rightWindows}</g>
+<g class="palms">${palm(455, 1.25)}${palm(1046, 1.05)}</g>
+<ellipse class="ease halo" cx="740" cy="570" rx="470" ry="330" fill="url(#screen-glow)"/>
+<g class="house">
+  <path class="wall" d="M518 402H962V832H518zM518 404 740 212 962 404z"/>
+  <path class="roof" d="M740 176 1008 408l-24 28L740 226 496 436l-24-28zM868 232h42v98l-42-37z"/>
+  <circle class="trim" cx="740" cy="330" r="50"/><circle cx="740" cy="330" r="42" fill="#fff"/><g stroke="#14202e" stroke-width="3">${clockMarks}</g>
+  <path class="hour-hand" d="M740 334v-21" stroke="#14202e" stroke-width="7" stroke-linecap="round"/><path class="minute-hand" d="M740 335v-33" stroke="#f47230" stroke-width="5" stroke-linecap="round"/><circle cx="740" cy="330" r="4.5" fill="#14202e"/>
+  <path class="trim" d="M539 438h402v266H539z"/>
+  <g clip-path="url(#room-clip)">
+    <rect class="ease room" x="553" y="452" width="374" height="238"/>
+    <path class="ease shelf" d="M567 498h50v4h-50zM567 548h50v4h-50zM572 472h7v26h-7zM581 477h6v21h-6zM589 470h8v28h-8zM600 480h6v18h-6zM571 526h10v22h-10zM584 520h6v28h-6zM592 528h7v20h-7z"/>
+    <rect class="ease room-light" x="553" y="452" width="374" height="238" fill="url(#screen-glow)"/>
+    <path fill="#0b101b" d="M622 474h272v162H622zM742 636h32v18h30v6h-92v-6h30z"/>
+    <g clip-path="url(#screen-clip)">
+      <rect x="630" y="482" width="256" height="146" fill="#000"/>
+      <g class="on-play"><rect x="630" y="482" width="256" height="146" fill="#a9d6ee"/><g transform="translate(630 482) scale(10.67)" shape-rendering="crispEdges"><path fill="#fff" d="M3 2h4v1H3zM4 1h2v1H4zM14 3h4v1h-4z"/><path fill="#6d4a2c" d="M18 5h1v5h-1z"/><path fill="#3f8a45" d="M16 4h5v2h-5zM17 3h3v1h-3z"/>${gameGround}</g></g>
+      <g class="on-study"><rect x="630" y="482" width="256" height="146" fill="#fff"/><rect x="630" y="482" width="256" height="22" fill="#dfe7ef"/><text class="site" x="642" y="498" font-size="13" fill="#3d4756"></text><text class="lesson" x="758" y="532" font-size="16" fill="#3d4756" text-anchor="middle"></text><text x="758" y="582" font-size="42" font-weight="800" fill="#14202e" text-anchor="middle" letter-spacing="-1">3/4 + 1/6 = ?</text></g>
+      <g class="on-locked" text-anchor="middle" fill="#fff"><text class="why" x="758" y="524" font-size="18.5" font-weight="700"></text><text class="until" x="758" y="547" font-size="14"></text><g class="ask" role="button" tabindex="0" cursor="pointer"><rect x="686" y="563" width="144" height="38" rx="12" fill="#2f6fc4"/><text x="758" y="588" font-size="16" font-weight="700"></text></g><text class="answer" x="758" y="584" font-size="14.5"></text><text class="answer" x="758" y="603" font-size="14.5"></text></g>
+      <g class="note" text-anchor="middle" fill="#fff" font-size="14"><rect x="638" y="490" width="240" height="46" rx="9" fill="#14181f"/><text x="758" y="510"></text><text x="758" y="527"></text></g>
+    </g>
+    <path fill="#0b101b" d="M553 658h374v32H553z"/>
+    <path class="child" fill="#070b14" d="M574 690q0-52 36-60q-8-6-9-14q-14-3-14-26q0-27 28-27q29 0 29 28q0 22-14 26q0 8-7 13q36 8 36 60zM600 566q-3-10 6-9q3-7 12-2q12-5 16 6z"/>
+  </g>
+  <path class="trim" d="M530 700h420v13H530zM690 746q0-9 9-9h82q9 0 9 9v86H690zM562 748h84v52h-84zM834 748h84v52h-84z"/>
+  <path class="door" d="M701 748h78v84h-78z"/><circle cx="769" cy="794" r="3.5" fill="#f2c069"/><path class="ease downstairs" d="M569 755h70v38h-70zM841 755h70v38h-70z"/>
+</g>
+<path class="ground" d="M-900 830H2340v300H-900z" fill="#0a1226"/>
+<g class="wires" fill="none" stroke-width="2"><path d="M-900 560Q-300 620 118 545Q300 640 470 560M-900 574Q-300 640 118 559Q300 652 470 574M1018 560Q1180 640 1330 540Q1700 640 2340 560M1018 574Q1180 654 1330 554Q1700 654 2340 574"/><path stroke-width="8" d="M118 532V832M1330 527V832"/><path stroke-width="5" d="M96 545h44M96 559h44M1308 540h44M1308 554h44"/></g>`;
+
+/* ----- drawing one moment ----- */
+const TRACK = { study: '#4b9bff', play: '#ff8a3d', extra: '#ffc79f', parent: '#fff', off: '#33405c' };
+const ROOM = { study: '#2c5c9c', play: '#a35322', extra: '#a35322', parent: '#1b2438', off: '#141c2f' };
+const NIGHT = '#0a1226';
+const show = (selector, on) => { $('.scene ' + selector).style.display = on ? '' : 'none'; };
+const fill = (selector, color) => all('.scene ' + selector).forEach((el) => el.setAttribute('fill', color));
+const move = (selector, transform) => $('.scene ' + selector).setAttribute('transform', transform);
+const fade = (selector, opacity) => { $('.scene ' + selector).style.opacity = opacity; };
+const write = (selector, text) => { const parts = text.split('|'); all('.scene ' + selector).forEach((el, i) => { el.textContent = parts[i] || ''; }); };
+
+function drawSky(hour) {
+  const sky = skyAt(now), dark = 1 - Math.min(1, brightness(sky[1]) / .62), hero = $('.hero');
+  hero.style.background = `linear-gradient(${sky[0]}, ${sky[1]} 52%, ${sky[2]} 88%)`;
+  hero.style.setProperty('--sky-text', brightness(sky[0]) > .5 ? '#0c1a2e' : '#fff');
+  fade('.stars', Math.max(0, 1 - brightness(sky[1]) / .3));
+  const day = (hour - 6) / 12, night = (hour + 6) % 24 / 12;
+  show('.sun', day < 1.06);
+  move('.sun', `translate(${1180 - 1090 * day} ${640 - 500 * Math.sin(Math.PI * day)})`);
+  show('.moon', hour >= 18);
+  if (hour >= 18) move('.moon', `translate(${1090 - 900 * night} ${590 - 520 * Math.sqrt(Math.sin(Math.PI * night))})`);
+  fill('.far', mix(sky[2], NIGHT, .32 + .2 * dark));
+  fill('.near', mix(sky[2], NIGHT, .66 + .12 * dark));
+  fill('.palms', mix(sky[2], NIGHT, .84));
+  $('.wires').setAttribute('stroke', mix(sky[2], NIGHT, .86));
+  const wall = mix(mix('#f7f1e6', sky[1], .12), '#1d2a4a', Math.min(.86, dark * 1.02));
+  fill('.wall', wall);
+  fill('.trim', mix('#ffffff', wall, .12 + dark * .55));
+  fill('.roof', mix('#1b64be', '#0d1a38', dark * .62));
+  fill('.door', mix('#1b64be', '#0d1a38', dark * .7));
+  fill('.downstairs', dark > .45 && hour < 22.6 ? '#ffd488' : mix('#9fc3dc', '#141c30', dark));
+  all('.scene .lit').forEach((el) => { const sleep = +el.dataset.sleep; el.style.opacity = dark > .3 + sleep * .5 && hour < 21.4 + sleep * 4.4 ? .92 : 0; });
+  return dark;
+}
+
+function draw() {
+  plan();
+  const { mode } = minutes[now], [left, next] = ahead(), locked = isLocked(mode), dark = drawSky(now / 60);
+  const atDesk = mode !== 'off' || now >= 1020 && now < 1290;
+  move('.hour-hand', `rotate(${now / 2} 740 330)`);
+  move('.minute-hand', `rotate(${now * 6} 740 330)`);
+
+  const light = mode === 'parent' ? '#8296c0' : mode === 'off' ? '#3a4a70' : mode === 'study' ? TRACK.study : TRACK.play;
+  all('.scene .glow').forEach((el) => el.setAttribute('stop-color', light));
+  fade('.halo', locked ? 0 : .5 * dark + .04);
+  fade('.room-light', locked ? .25 : .75);
+  fill('.room', locked ? mix(ROOM[mode], '#7f97ab', (1 - dark) * .6) : ROOM[mode]);
+  fill('.shelf', mix(ROOM[mode], '#05080f', .5));
+
+  show('.child', atDesk);
+  show('.on-play', mode === 'play' || mode === 'extra');
+  show('.on-study', mode === 'study');
+  show('.on-locked', locked);
+  const why = mode === 'parent' ? w.lockedByParent : within(PLAY, now) ? w.playedOut : now < 1290 ? w.notYet : w.doneToday;
+  if (locked) {
+    write('.why', why);
+    write('.until', reopening());
+    write('.answer', asked);
+    show('.ask', !asked && atDesk);
+  }
+  const note = message || (locked ? '' : next === 'study' && left <= 5 ? w.warnStudy(left) : isLocked(next) && left <= 5 ? w.warnLock(left) : mode === 'study' && now < 1148 ? w.closed : '');
+  show('.note', note);
+  write('.note text', note);
+
+  let track = '', from = 360;
+  for (let m = 361; m <= 1440; m++) if (m === 1440 || minutes[m].mode !== minutes[from].mode) {
+    track += `<i style="width:${(m - from) / 10.8}%;background:${TRACK[minutes[from].mode]}"></i>`;
+    from = m;
+  }
+  $('.track').innerHTML = track;
+  const at = (now - 360) / 10.8, state = locked ? why : w.modes[mode] + w.left(left);
+  $('.flag b').textContent = clock(now);
+  $('.flag span').textContent = state;
+  $('.flag').style.left = at + '%';
+  $('.flag').style.transform = `translateX(-${at}%)`;
+  $('.needle').style.left = at + '%';
+  $('.day input').value = now;
+  $('.day input').setAttribute('aria-valuetext', `${clock(now)}, ${state}`);
+}
+
+/* ----- the chat ----- */
+const chat = $('.chat');
+const dropButtons = () => chat.querySelectorAll('div').forEach((el) => el.remove());
+function button(text, onclick) {
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.textContent = text;
+  el.onclick = onclick;
+  return el;
+}
+function post(text, mine, buttons) {
+  const bubble = document.createElement('p');
+  bubble.textContent = text;
+  if (mine) bubble.className = 'mine';
+  chat.append(bubble);
+  if (buttons) {
+    const row = document.createElement('div');
+    row.append(...buttons.map(([label, act]) => button(label, () => { row.remove(); act(); })));
+    chat.append(row);
+  }
+  chat.scrollTop = chat.scrollHeight;
+}
+function change(next) {
+  dropButtons();
+  rules = next;
+  asked = '';
+  draw();
+}
+function changeWithUndo(next, text) {
+  const before = rules;
+  change(next);
+  post(text, false, [[w.undo, () => { change(before); post(w.undone); }]]);
+}
+function withExtra(n) {
+  const running = rules.extra && rules.extra[0] <= now && rules.extra[1] > now ? rules.extra : [now, now];
+  return { lockFrom: null, extra: [running[0], Math.min(1440, running[1] + n)] };
+}
+const COMMANDS = {
+  lock: () => changeWithUndo({ lockFrom: now, extra: null }, w.okLock),
+  unlock: () => rules.lockFrom == null ? post(w.noChange) : changeWithUndo({ ...rules, lockFrom: null }, w.okUnlock),
+  extra: () => changeWithUndo(withExtra(30), w.okExtra(30)),
+  say: () => {
+    post(w.say);
+    message = w.said;
+    draw();
+    clearTimeout(messageTimer);
+    messageTimer = setTimeout(() => { message = ''; draw(); }, 6000);
+  },
+  status: () => {
+    const { mode, played } = minutes[now], studied = minutes.slice(0, now).filter((m) => m.mode === 'study').length;
+    post((isLocked(mode) ? w.status.locked : w.status[mode] + w.left(ahead()[0])) + w.today(studied, played));
+  },
+};
+function askForTime() {
+  asked = w.askSent;
+  dropButtons();
+  draw();
+  post(w.wants, false, [
+    [w.give, () => { change(withExtra(15)); post(w.gave); }],
+    [w.no, () => { asked = w.askRefused; draw(); post(w.refused); }],
+  ]);
+}
+
+/* ----- start, and start again in the other language ----- */
+function setLanguage(lang) {
+  document.documentElement.lang = lang;
+  w = WORDS[lang];
+  document.title = w.title;
+  all('.lang button').forEach((el) => el.setAttribute('aria-pressed', el.dataset.lang === lang));
+  $('.scene').setAttribute('aria-label', w.scene);
+  $('.day input').setAttribute('aria-label', w.slider);
+  $('.scene .ask').setAttribute('aria-label', w.ask);
+  write('.ask text', w.ask);
+  write('.site', w.site);
+  write('.lesson', w.lesson);
+  $('.commands').replaceChildren(...w.commands.map(([text, name]) => button(text, () => { post(text, true); COMMANDS[name](); })));
+  chat.replaceChildren();
+  clearTimeout(messageTimer);
+  rules = { lockFrom: null, extra: null };
+  message = asked = '';
+  draw();
+  post(w.opened);
+}
+all('.lang button').forEach((el) => { el.onclick = () => { try { localStorage.setItem('hh-lang', el.dataset.lang); } catch (e) {} setLanguage(el.dataset.lang); }; });
+$('.day input').oninput = (e) => { now = +e.target.value; asked = ''; draw(); };
+$('.scene .ask').onclick = askForTime;
+$('.scene .ask').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); askForTime(); } };
+
+/* Small screens: show the house alone, and end the sky where its ground begins. */
+const small = matchMedia('(max-width:940px)');
+small.onchange = () => $('.scene').setAttribute('viewBox', small.matches ? '500 160 480 680' : '0 0 1440 900');
+small.onchange();
+new ResizeObserver(() => $('.hero').style.setProperty('--ground', $('.scene').getBoundingClientRect().bottom - $('.hero').getBoundingClientRect().top - 4 + 'px')).observe(document.body);
+
+setLanguage(document.documentElement.lang === 'vi' ? 'vi' : 'en');
 </script>
 </body>
 </html>
