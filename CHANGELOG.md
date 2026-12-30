@@ -2,6 +2,16 @@
 
 `server/release.mjs` takes the text of a version from here, and parents open it when the bot tells them about an update. So write it for them: what they will notice, in Vietnamese first, then in English.
 
+## 1.4.2
+
+- **Máy của con nhận bản cập nhật nhanh hơn,** khoảng 15 phút sau khi có bản mới.
+- **Thông báo trên máy của con hiện rõ khoảng 4 giây.**
+
+---
+
+- **The child's PC picks up updates faster,** about 15 minutes after a new version is out.
+- **Notices on the child's PC show for about 4 seconds.**
+
 ## 1.4.1
 
 - **Người quản lý vào sau không gỡ được người vào trước nữa.** Người quản lý đầu tiên của gia đình thì không ai gỡ được.

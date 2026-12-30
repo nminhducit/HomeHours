@@ -31,7 +31,7 @@ export async function keepUpdated(env, now) {
     }
   }
 
-  if (!await claimOnce(env.DB, `update:${Math.floor(now / 3600)}`, now)) return;
+  if (!await claimOnce(env.DB, `update:${Math.floor(now / 900)}`, now)) return;   // check GitHub for a new release every 15 minutes
   const newest = await newestVersion();
   if (!newest || !isNewer(newest, running)) return;
 

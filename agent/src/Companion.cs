@@ -228,7 +228,7 @@ static class Companion
         var close = (Button)window.FindName("CloseButton");
         close.Content = AgentText.T.Close;
         close.Click += (_, _) => window.Close();
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
         timer.Tick += (_, _) => { timer.Stop(); window.Close(); };
         window.Closed += (_, _) => { timer.Stop(); if (toast == window) toast = null; };
         window.Loaded += (_, _) => { window.Left = SystemParameters.WorkArea.Right - window.ActualWidth; window.Top = SystemParameters.WorkArea.Bottom - window.ActualHeight; };
