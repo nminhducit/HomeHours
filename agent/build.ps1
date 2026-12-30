@@ -1,4 +1,4 @@
-# Builds HomeHours.exe: one file, about 150 KB, that runs on any Windows 10 or 11 PC without installing anything.
+# Builds HomeHours.exe: one file, about 170 KB, that runs on any Windows 10 or 11 PC without installing anything.
 #     build.ps1          builds it and puts it where the server hands it out
 #     build.ps1 -Test    builds and runs the tests instead
 param([switch]$Test)

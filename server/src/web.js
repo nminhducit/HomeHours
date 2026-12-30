@@ -51,7 +51,7 @@ async function route(method, [what, id, action], { env, now, url, parent, body, 
     if (method === 'POST' && action === 'extra') return { undo: await addTime(env, child.id, now, Math.min(Math.max(Number(body.minutes) || 0, 1), 600)) };
     if (method === 'POST' && action === 'lock') return { undo: await lockNow(env, child.id, now) };
     if (method === 'POST' && action === 'unlock') return { undo: await unlock(env, child.id, now) };
-    if (method === 'POST' && action === 'say') return void await showToChild(env, child.id, now, body.text);
+    if (method === 'POST' && action === 'say') return void await showToChild(env, child.id, now, t(lang).fromParents(body.text));
     if (method === 'POST' && action === 'name') return void await run(env.DB, 'UPDATE child SET name = ? WHERE id = ?', String(body.name).trim().slice(0, 40) || child.name, child.id);
   }
   if (method === 'POST' && what === 'undo') { if (!await undo(env, Number(id))) throw new Error(t(lang).newerChange); return null; }

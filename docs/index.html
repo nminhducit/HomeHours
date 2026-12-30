@@ -217,10 +217,10 @@ const WORDS = {
   en: {
     title: 'HomeHours - parental controls for Windows, run from Telegram',
     scene: "An's house. The PC shows through the window.", slider: 'Drag to change the time of day',
-    lockedByParent: 'Your parents locked the PC', playedOut: 'Play time is over for today', notYet: "It's not PC time yet", doneToday: 'PC time is over for today',
-    reopenAt: (time, tomorrow, study) => `It opens again at ${time}${tomorrow ? ' tomorrow' : ''}${study ? ' for studying' : ''}.`,
-    ask: 'Ask for 15 min', askSent: 'Sent to your parents.', askRefused: "Your parents didn't add|more time for now.",
-    warnLock: (n) => `${n} min until the PC locks.|Save your work.`, warnStudy: (n) => `${n} min until study time.|Games will close.`, closed: "It's study time,|so Minecraft was closed.",
+    lockedByParent: 'Your parents locked the PC', min: 'min', hour: 'h', playedOut: 'Play time is over for today', notYet: "It's not PC time yet", doneToday: 'PC time is over for today',
+    opensIn: (study) => study ? 'until it opens for studying' : 'until it opens', opensTomorrow: 'tomorrow it opens again',
+    askMore: 'Ask for', ask: '15 min', askSent: 'Asked for 15 min', askRefused: 'Not this time',
+    warnLock: (n) => `${n} min until the PC locks|Save your work.`, warnStudy: (n) => `${n} min until study time|Games will close.`, closed: "It's study time,|so Minecraft was closed.",
     site: 'geogebra.org', lesson: 'Fractions, lesson 4',
     modes: { study: 'Study time', play: 'Play time', extra: 'Bonus time' }, left: (n) => `, ${n} min left`,
     opened: '👋 An just turned on the PC at 17:02.', undo: 'Undo', undone: '↩️ An: restored to before.',
@@ -234,10 +234,10 @@ const WORDS = {
   vi: {
     title: 'HomeHours - quản lý giờ dùng máy của con qua Telegram',
     scene: 'Nhà của An, nhìn qua cửa sổ thấy máy tính.', slider: 'Kéo để đổi giờ trong ngày',
-    lockedByParent: 'Bố mẹ đã khoá máy', playedOut: 'Hết giờ chơi hôm nay', notYet: 'Chưa tới giờ dùng máy', doneToday: 'Hết giờ dùng máy hôm nay',
-    reopenAt: (time, tomorrow, study) => `Máy mở lại lúc ${time}${tomorrow ? ' ngày mai' : ''}${study ? ' để học' : ''}.`,
-    ask: 'Xin 15 phút', askSent: 'Đã gửi cho bố mẹ.', askRefused: 'Bố mẹ chưa cho|thêm giờ lần này.',
-    warnLock: (n) => `Còn ${n} phút nữa máy khoá.|Lưu bài nhé.`, warnStudy: (n) => `Còn ${n} phút nữa tới giờ học.|Game sẽ đóng.`, closed: 'Đang giờ học nên|Minecraft đã được đóng.',
+    lockedByParent: 'Bố mẹ đã khoá máy', min: 'phút', hour: 'giờ', playedOut: 'Hết giờ chơi hôm nay', notYet: 'Chưa tới giờ dùng máy', doneToday: 'Hết giờ dùng máy hôm nay',
+    opensIn: (study) => study ? 'nữa mở lại để học' : 'nữa mở lại', opensTomorrow: 'ngày mai mở lại',
+    askMore: 'Xin thêm', ask: '15 phút', askSent: 'Đã xin thêm 15 phút', askRefused: 'Bố mẹ chưa cho',
+    warnLock: (n) => `${n} phút nữa máy khoá|Lưu bài nhé.`, warnStudy: (n) => `${n} phút nữa tới giờ học|Game sẽ đóng.`, closed: 'Đang giờ học nên|Minecraft đã được đóng.',
     site: 'olm.vn', lesson: 'Toán 7, bài 4',
     modes: { study: 'Giờ học', play: 'Giờ chơi', extra: 'Được cho thêm' }, left: (n) => `, còn ${n} phút`,
     opened: '👋 An vừa mở máy lúc 17:02.', undo: 'Hoàn tác', undone: '↩️ An: đã trả lại như trước.',
@@ -270,7 +270,9 @@ function plan() {
 const isLocked = (mode) => mode === 'parent' || mode === 'off';
 function reopening() {
   const next = minutes.findIndex(({ mode }, m) => m >= now && !isLocked(mode));
-  return next < 0 ? w.reopenAt('17:00', true, false) : w.reopenAt(clock(next), false, minutes[next].mode === 'study');
+  if (next < 0) return [['17:00', ''], w.opensTomorrow];
+  const wait = next - now, hours = Math.floor(wait / 60);
+  return [hours ? [hours, ` ${w.hour} `, wait % 60 ? String(wait % 60).padStart(2, '0') : ''] : [wait, ` ${w.min}`], w.opensIn(minutes[next].mode === 'study')];
 }
 /* Minutes until the mode changes, and what comes then. */
 function ahead() {
@@ -354,8 +356,8 @@ $('.scene').innerHTML = `
       <rect x="630" y="482" width="256" height="146" fill="#000"/>
       <g class="on-play"><rect x="630" y="482" width="256" height="146" fill="#a9d6ee"/><g transform="translate(630 482) scale(10.67)" shape-rendering="crispEdges"><path fill="#fff" d="M3 2h4v1H3zM4 1h2v1H4zM14 3h4v1h-4z"/><path fill="#6d4a2c" d="M18 5h1v5h-1z"/><path fill="#3f8a45" d="M16 4h5v2h-5zM17 3h3v1h-3z"/>${gameGround}</g></g>
       <g class="on-study"><rect x="630" y="482" width="256" height="146" fill="#fff"/><rect x="630" y="482" width="256" height="22" fill="#dfe7ef"/><text class="site" x="642" y="498" font-size="13" fill="#3d4756"></text><text class="lesson" x="758" y="532" font-size="16" fill="#3d4756" text-anchor="middle"></text><text x="758" y="582" font-size="42" font-weight="800" fill="#14202e" text-anchor="middle" letter-spacing="-1">3/4 + 1/6 = ?</text></g>
-      <g class="on-locked" text-anchor="middle" fill="#fff"><text class="why" x="758" y="524" font-size="18.5" font-weight="700"></text><text class="until" x="758" y="547" font-size="14"></text><g class="ask" role="button" tabindex="0" cursor="pointer"><rect x="686" y="563" width="144" height="38" rx="12" fill="#2f6fc4"/><text x="758" y="588" font-size="16" font-weight="700"></text></g><text class="answer" x="758" y="584" font-size="14.5"></text><text class="answer" x="758" y="603" font-size="14.5"></text></g>
-      <g class="note" text-anchor="middle" fill="#fff" font-size="14"><rect x="638" y="490" width="240" height="46" rx="9" fill="#14181f"/><text x="758" y="510"></text><text x="758" y="527"></text></g>
+      <g class="on-locked" fill="#16303b"><rect x="630" y="482" width="256" height="146" fill="#cbdce3"/><text class="why" x="672" y="509" font-size="13"></text><text class="wait" x="670" y="557" font-size="48" font-weight="650"></text><text class="until" x="672" y="579" font-size="14.5"></text><g class="ask" role="button" tabindex="0" cursor="pointer"><rect x="664" y="588" width="200" height="36" fill="#cbdce3"/><text class="ask-more" x="672" y="610" font-size="14" fill="#48616b"></text><text class="ask-time" y="610" font-size="14" font-weight="650" text-decoration="underline"></text></g><text class="answer" x="672" y="610" font-size="14" font-weight="650"></text></g>
+      <g class="note" text-anchor="middle" fill="#16303b" font-size="14"><rect x="638" y="490" width="240" height="46" rx="6" fill="#eaf0f2"/><text x="758" y="510"></text><text x="758" y="527"></text></g>
     </g>
     <path fill="#0b101b" d="M553 658h374v32H553z"/>
     <path class="child" fill="#070b14" d="M574 690q0-52 36-60q-8-6-9-14q-14-3-14-26q0-27 28-27q29 0 29 28q0 22-14 26q0 8-7 13q36 8 36 60zM600 566q-3-10 6-9q3-7 12-2q12-5 16 6z"/>
@@ -421,7 +423,14 @@ function draw() {
   const why = mode === 'parent' ? w.lockedByParent : within(PLAY, now) ? w.playedOut : now < 1290 ? w.notYet : w.doneToday;
   if (locked) {
     write('.why', why);
-    write('.until', reopening());
+    const [wait, then] = reopening();
+    $('.scene .wait').replaceChildren(...wait.map((part, i) => {
+      const span = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+      span.textContent = part;
+      if (i % 2) { span.setAttribute('font-size', 19); span.setAttribute('font-weight', 400); }
+      return span;
+    }));
+    write('.until', then);
     write('.answer', asked);
     show('.ask', !asked && atDesk);
   }
@@ -516,8 +525,10 @@ function setLanguage(lang) {
   all('.lang button').forEach((el) => el.setAttribute('aria-pressed', el.dataset.lang === lang));
   $('.scene').setAttribute('aria-label', w.scene);
   $('.day input').setAttribute('aria-label', w.slider);
-  $('.scene .ask').setAttribute('aria-label', w.ask);
-  write('.ask text', w.ask);
+  $('.scene .ask').setAttribute('aria-label', `${w.askMore} ${w.ask}`);
+  write('.ask-more', w.askMore);
+  write('.ask-time', w.ask);
+  $('.ask-time').setAttribute('x', lang === 'vi' ? 734 : 722);
   write('.site', w.site);
   write('.lesson', w.lesson);
   $('.commands').replaceChildren(...w.commands.map(([text, name]) => button(text, () => { post(text, true); COMMANDS[name](); })));

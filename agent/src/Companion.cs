@@ -20,7 +20,7 @@ using Forms = System.Windows.Forms;
 namespace HomeHours;
 
 /// <summary>What the service tells the companion: the state of things, or a sentence to show.</summary>
-public sealed class ToCompanion { public string Mode, Reason, Detail, Say, Lang; public int Left; public bool CanAsk; }
+public sealed class ToCompanion { public string Mode, Reason, Detail, Say, Lang; public int Left; public bool CanAsk; public DayPicture Day; }
 
 /// <summary>What the companion tells the service: the window in front, or a question for the parents.</summary>
 public sealed class FromCompanion { public string App, Page; public AskRow Ask; }
@@ -76,7 +76,7 @@ sealed class CompanionLink : ICompanion
     static string Clean(string text) { text = Regex.Replace(text ?? "", @"[\x00-\x1f]", " ").Trim(); return text.Length > 150 ? text.Substring(0, 150) : text; }
 
     public IEnumerable<AskRow> TakeAsks() { lock (asks) { var all = asks.ToList(); asks.Clear(); return all; } }
-    public void Show(Verdict verdict) => Send(new ToCompanion { Mode = verdict.Mode.ToString(), Left = (int)Math.Ceiling(verdict.MinutesLeft), Reason = verdict.Reason, Detail = verdict.Detail, CanAsk = verdict.CanAsk });
+    public void Show(Verdict verdict, DayPicture day) => Send(new ToCompanion { Mode = verdict.Mode.ToString(), Left = (int)Math.Ceiling(verdict.MinutesLeft), Reason = verdict.Reason, Detail = verdict.Detail, CanAsk = verdict.CanAsk, Day = day });
     public void Say(string text) => Send(new ToCompanion { Say = text });
 
     void Send(ToCompanion message)
@@ -95,8 +95,7 @@ static class Companion
 {
     internal static NamedPipeClientStream pipe;
     internal static readonly List<Window> covers = [];
-    static Window cover;
-    internal static T Find<T>(string name) where T : class => (T)cover.FindName(name);
+    internal static LockScreen screen;
 
     public static int Run()
     {
@@ -164,24 +163,11 @@ static class Companion
     internal static void ShowState(ToCompanion state)
     {
         if (state.Mode != "Locked") { foreach (var window in covers) window.Hide(); return; }
-        if (cover == null) CreateCovers();
-        if (!cover.IsVisible) CleanCover();
-        Find<TextBlock>("Reason").Text = state.Reason;
-        Find<TextBlock>("Detail").Text = state.Detail;
-        Find<StackPanel>("AskPanel").Visibility = state.CanAsk ? Visibility.Visible : Visibility.Collapsed;
+        if (screen == null) CreateCovers();
+        if (!screen.Window.IsVisible) screen.Clean();
+        screen.Show(state);
         foreach (var window in covers) { if (!window.IsVisible) window.Show(); window.Topmost = false; window.Topmost = true; }
     }
-
-    /// <summary>Every lock starts without the last question and its answer, in the language the family uses now.</summary>
-    static void CleanCover()
-    {
-        Find<TextBlock>("Status").Text = Find<TextBox>("Why").Text = "";
-        Find<TextBlock>("Note").Text = AgentText.T.CoverNote;
-        Find<Label>("WhyLabel").Content = AgentText.T.CoverWhy;
-        for (var i = 0; i < AgentText.T.CoverReasons.Length; i++) Find<Button>("Why" + i).Content = AgentText.T.CoverReasons[i];
-        foreach (var minutes in AskMinutes) Find<Button>("Ask" + minutes).Content = AgentText.T.CoverAsk(minutes);
-    }
-    static readonly int[] AskMinutes = [15, 30, 60];
 
     static Window Load(string name)
     {
@@ -192,7 +178,8 @@ static class Companion
     // One window per screen covers everything. Only the main one has text.
     internal static void CreateCovers()
     {
-        cover = Load("Cover.xaml");
+        var cover = Load("Cover.xaml");
+        screen = new LockScreen(cover, (minutes, reason) => Send(new FromCompanion { Ask = new AskRow { Kind = "time", Minutes = minutes, Reason = reason } }));
         var scale = SystemParameters.PrimaryScreenWidth / Forms.Screen.PrimaryScreen.Bounds.Width;   // Windows counts pixels, WPF counts 1/96 inch
         foreach (var screen in Forms.Screen.AllScreens)
         {
@@ -203,17 +190,6 @@ static class Companion
             window.Closing += (_, closing) => closing.Cancel = true;
             covers.Add(window);
         }
-        for (var i = 0; i < AgentText.T.CoverReasons.Length; i++)
-        {
-            var reason = Find<Button>("Why" + i);
-            reason.Click += (_, _) => Find<TextBox>("Why").Text = (string)reason.Content;
-        }
-        foreach (var minutes in AskMinutes)
-            Find<Button>("Ask" + minutes).Click += (_, _) =>
-            {
-                Send(new FromCompanion { Ask = new AskRow { Kind = "time", Minutes = minutes, Reason = Find<TextBox>("Why").Text } });
-                Find<TextBlock>("Status").Text = AgentText.T.AskSent;
-            };
     }
 
     static Window toast;
@@ -221,17 +197,24 @@ static class Companion
     {
         // The lock screen goes back on top every two seconds and covers the toast, so it shows the parents' answer itself.
         // The toast still comes, for when that answer opened the PC.
-        if (cover?.IsVisible == true) Find<TextBlock>("Status").Text = text;
+        if (screen?.Window.IsVisible == true) screen.Answer(text);
         toast?.Close();
         var window = toast = Load("Toast.xaml");
-        ((TextBlock)window.FindName("Text")).Text = text;
+        var (title, more) = Notice.Split(text);
+        var (number, words) = Notice.TakeNumber(title);
+        foreach (var (name, part) in new[] { ("Number", number), ("Words", words), ("More", more) })
+        {
+            var block = (TextBlock)window.FindName(name);
+            block.Text = part;
+            block.Visibility = part == "" ? Visibility.Collapsed : Visibility.Visible;
+        }
         var close = (Button)window.FindName("CloseButton");
         close.Content = AgentText.T.Close;
         close.Click += (_, _) => window.Close();
         var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
         timer.Tick += (_, _) => { timer.Stop(); window.Close(); };
         window.Closed += (_, _) => { timer.Stop(); if (toast == window) toast = null; };
-        window.Loaded += (_, _) => { window.Left = SystemParameters.WorkArea.Right - window.ActualWidth - 16; window.Top = SystemParameters.WorkArea.Bottom - window.ActualHeight - 16; };
+        window.Loaded += (_, _) => { window.Left = SystemParameters.WorkArea.Right - window.ActualWidth; window.Top = SystemParameters.WorkArea.Bottom - window.ActualHeight; };
         window.Show();
         timer.Start();
     }

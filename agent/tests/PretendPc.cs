@@ -77,7 +77,8 @@ sealed class PretendPc : IMachine, ICompanion
     public string App { get; set; } = "Google Chrome (chrome)";
     public string Page { get; set; } = "Toán lớp 5 - OLM";
     public string Shown;
-    public void Show(Verdict verdict) => Shown = Read(verdict);
+    public DayPicture Day;
+    public void Show(Verdict verdict, DayPicture day) { Shown = Read(verdict); Day = day; }
     /// <summary>What the child sees, in one line.</summary>
     public static string Read(Verdict verdict) => $"{verdict.Mode} {(int)Math.Ceiling(verdict.MinutesLeft)} {string.Join(". ", new[] { verdict.Reason, verdict.Detail }.Where(part => part != ""))}".Trim();
     public void Say(string text) => Note("SAY " + text);

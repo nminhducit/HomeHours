@@ -12,7 +12,7 @@ static class GuardTests
         Check.Equal(1, pc.Count("CLOSE chrome"), "the first run restarts the browser so that it reads its rules;");
         pc.LaunchChrome();
         pc.RunUntil("18:00:3");
-        Check.Equal(1, pc.Count("SAY Còn 5 phút nữa máy khoá"), "warnings;");
+        Check.Equal(1, pc.Count("SAY 5 phút nữa máy khoá"), "warnings;");
         Check.Equal("Locked 0 Hết giờ chơi hôm nay. Máy mở lại lúc 19:00 để học.", pc.Shown, "the lock screen;");
         Check.Equal("Hết giờ chơi hôm nay", pc.Events("locked"), "the parents read why;");
         Check.True(pc.IsOpen("chrome"), "locking closes nothing");
@@ -139,7 +139,7 @@ static class GuardTests
         link.Say("Còn 5 phút");
         Check.True(Json.Read<ToCompanion>(new System.IO.StreamReader(pipe).ReadLine()).Say == "Còn 5 phút", "the message arrives");
         var time = System.Diagnostics.Stopwatch.StartNew();
-        for (var i = 0; i < 20000; i++) link.Show(new Verdict(Mode.Play, i));   // nobody reads: a frozen companion
+        for (var i = 0; i < 20000; i++) link.Show(new Verdict(Mode.Play, i), null);   // nobody reads: a frozen companion
         Check.True(time.ElapsedMilliseconds < 3000, "a frozen companion does not stop the guard");
         pipe.Dispose();
         wait(() => !link.Connected);

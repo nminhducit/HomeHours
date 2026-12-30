@@ -65,7 +65,7 @@ sequenceDiagram
 
 ### Con xin phép
 
-Con bấm "Xin 15 phút", "Xin 30 phút" hoặc "Xin 1 giờ" trên màn hình khoá (có sẵn vài lý do để chọn), hoặc mở một phần mềm lạ. Bố mẹ nhận tin có nút trả lời. Ai trả lời trước thì tính, tin của người kia đổi theo.
+Trên màn hình khoá, con chọn 15 phút, 30 phút hoặc 1 giờ rồi chọn lý do (hoặc tự gõ), hoặc mở một phần mềm lạ. Bố mẹ nhận tin có nút trả lời. Ai trả lời trước thì tính, tin của người kia đổi theo.
 
 Câu trả lời hiện ngay trên màn hình khoá, kể cả khi bố mẹ chưa cho. Máy khoá vì VPN, mạng lạ hoặc Safe Mode thì không có nút xin, vì thêm giờ cũng không mở được.
 

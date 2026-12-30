@@ -22,7 +22,23 @@ public sealed class AskRow
     public long Seq;
 }
 
-public sealed class DayCount { public string Day = ""; public double Play, Study; }
+/// <summary>From when to when the PC was used for one thing, in minutes since midnight.</summary>
+public sealed class UsedTime { public string Mode; public int From, To; }
+
+public sealed class DayCount
+{
+    public string Day = "";
+    public double Play, Study;
+    public List<UsedTime> Used = [];   // for the lock screen: what today was spent on
+
+    /// <summary>A break does not start a new stretch, another kind of time does.</summary>
+    public void Use(Mode mode, int minute)
+    {
+        var last = Used.LastOrDefault();
+        if (last?.Mode == mode.ToString()) last.To = minute;
+        else Used.Add(new UsedTime { Mode = mode.ToString(), From = minute, To = minute });
+    }
+}
 
 /// <summary>Everything the server has not confirmed yet, and the minutes used today. Survives restarts and days offline.</summary>
 public sealed class Journal

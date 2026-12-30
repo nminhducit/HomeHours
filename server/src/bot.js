@@ -93,7 +93,7 @@ async function perform(env, parent, child, intent, now, origin, lang) {
     case 'lock': return change(await lockNow(env, child.id, now), m.okLock);
     case 'unlock': return change(await unlock(env, child.id, now), m.okUnlock);
     case 'say':
-      await showToChild(env, child.id, now, intent.text);
+      await showToChild(env, child.id, now, m.fromParents(intent.text));
       return { text: m.okSay(name, escape(intent.text)) };
     case 'block': return change(await editRules(env, child.id, now, blockEdit(JSON.parse(child.rules), intent.target)), m.okBlock(escape(intent.target.name)));
     case 'unblock': return update((rules) => {

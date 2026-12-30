@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -12,6 +13,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Markup;
+using System.Windows.Media;
 
 namespace HomeHours;
 
@@ -35,14 +37,45 @@ sealed class Setup
     {
         using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("Setup.xaml");
         window = (Window)XamlReader.Load(stream);
+        // An English Windows is common in Vietnam, its clock tells more.
+        vietnamese = CultureInfo.CurrentCulture.TwoLetterISOLanguageName == "vi" || TimeZoneInfo.Local.Id == "SE Asia Standard Time";
+        Find<RadioButton>(vietnamese ? "Vietnamese" : "English").IsChecked = true;
+        Find<RadioButton>("Vietnamese").Checked += (_, _) => Speak(true);
+        Find<RadioButton>("English").Checked += (_, _) => Speak(false);
         Show(installed ? "RemovePanel" : "InstallPanel");
         if (installed) PrepareRemoval(); else PrepareInstall();
+        Speak(vietnamese);
     }
+
+    // ----- Two languages, one at a time. The family's choice in Telegram is not known here yet. -----
+
+    bool vietnamese;
+
+    void Speak(bool inVietnamese) { vietnamese = inVietnamese; Translate(window); }
+
+    void Translate(FrameworkElement part)
+    {
+        if (part.Tag is string both)
+        {
+            if (part is TextBlock block) block.Text = Pick(both, vietnamese);
+            else if (part is ContentControl control) control.Content = Pick(both, vietnamese);
+        }
+        foreach (var child in LogicalTreeHelper.GetChildren(part).OfType<FrameworkElement>()) Translate(child);
+    }
+
+    /// <summary>Texts come as "Vietnamese\nEnglish". What a server says comes in one language already.</summary>
+    public static string Pick(string both, bool vietnamese)
+    {
+        var lines = both.Split('\n');
+        return lines.Length == 2 ? lines[vietnamese ? 0 : 1].Trim() : both;
+    }
+
+    void Put(string name, string both) { Find<TextBlock>(name).Tag = both; Translate(Find<TextBlock>(name)); }
 
     public Window Window => window;
     T Find<T>(string name) where T : class => (T)window.FindName(name);
     void Show(string panel) { foreach (var name in new[] { "InstallPanel", "RemovePanel", "DonePanel" }) Find<StackPanel>(name).Visibility = name == panel ? Visibility.Visible : Visibility.Collapsed; }
-    void Say(string text, bool bad = false) { Find<TextBlock>("Status").Text = text; Find<TextBlock>("Status").Foreground = bad ? System.Windows.Media.Brushes.Firebrick : System.Windows.Media.Brushes.DimGray; }
+    void Say(string text, bool bad = false) { Put("Status", text); Find<TextBlock>("Status").Foreground = (Brush)new BrushConverter().ConvertFromString(bad ? "#9c2f21" : "#48616b"); }
 
     // ----- Install -----
 
@@ -50,10 +83,14 @@ sealed class Setup
     {
         Find<TextBox>("Address").Text = AddressAtTheEnd(File.ReadAllBytes(Assembly.GetExecutingAssembly().Location));
         var accounts = Accounts.All().Where(account => account.Enabled).ToList();
-        var list = Find<ComboBox>("ChildAccount");
+        var list = Find<ListBox>("ChildAccount");
         list.ItemsSource = accounts;
         list.DisplayMemberPath = "Label";
-        list.SelectionChanged += (_, _) => Explain((Account)list.SelectedItem, accounts);
+        list.SelectionChanged += (_, change) =>
+        {
+            // Ctrl and a click would leave no account chosen.
+            if (list.SelectedItem is Account child) Explain(child, accounts); else if (change.RemovedItems.Count > 0) list.SelectedItem = change.RemovedItems[0];
+        };
         // Most families have one account, or the child's is the standard one.
         list.SelectedItem = accounts.FirstOrDefault(account => !account.IsAdministrator) ?? accounts.FirstOrDefault(account => account.Name.Equals(Environment.UserName, StringComparison.OrdinalIgnoreCase)) ?? accounts.FirstOrDefault();
         Find<Button>("InstallButton").Click += async (_, _) => await Try(Install);
@@ -67,9 +104,9 @@ sealed class Setup
         needsParent = child.IsAdministrator && others.Count == 0;
         Find<StackPanel>("ParentPanel").Visibility = needsParent ? Visibility.Visible : Visibility.Collapsed;
         var open = others.FirstOrDefault(account => Accounts.HasNoPassword(account.Name));
-        Find<TextBlock>("AccountNote").Text = needsParent ? $"{child.Name} đang là quản trị viên, nên con gỡ được mọi thứ. HomeHours sẽ tạo một tài khoản quản trị cho bố mẹ và đổi {child.Name} thành tài khoản thường. File và phần mềm của con giữ nguyên.\n{child.Name} is an administrator, so your child could remove everything. HomeHours will create a parent administrator account and change {child.Name} to a standard account. Your child's files and apps are kept."
+        Put("AccountNote", needsParent ? $"{child.Name} đang là quản trị viên, nên con gỡ được mọi thứ. HomeHours sẽ tạo một tài khoản quản trị cho bố mẹ và đổi {child.Name} thành tài khoản thường. File và phần mềm của con giữ nguyên.\n{child.Name} is an administrator, so your child could remove everything. HomeHours will create a parent administrator account and change {child.Name} to a standard account. Your child's files and apps are kept."
             : child.IsAdministrator ? $"{child.Name} sẽ được đổi thành tài khoản thường. Bố mẹ quản trị máy bằng tài khoản {others[0].Name}.\n{child.Name} will be changed to a standard account. Parents manage the PC with the {others[0].Name} account."
-            : open != null ? $"Tài khoản quản trị {open.Name} chưa có mật khẩu. Đặt mật khẩu cho nó, nếu không con đăng nhập vào đó thì không bị giới hạn gì.\nThe administrator account {open.Name} has no password. Set one, or your child can sign in there with no limits." : "";
+            : open != null ? $"Tài khoản quản trị {open.Name} chưa có mật khẩu. Đặt mật khẩu cho nó, nếu không con đăng nhập vào đó thì không bị giới hạn gì.\nThe administrator account {open.Name} has no password. Set one, or your child can sign in there with no limits." : "");
     }
 
     /// <summary>The server wrote its address and a code behind the program, see index.js.</summary>
@@ -87,7 +124,7 @@ sealed class Setup
         var choice = new SetupChoice
         {
             Server = address.Groups[1].Value.StartsWith("http") ? address.Groups[1].Value : "https://" + address.Groups[1].Value,
-            Code = address.Groups[2].Value.ToUpperInvariant(), Child = (Account)Find<ComboBox>("ChildAccount").SelectedItem,
+            Code = address.Groups[2].Value.ToUpperInvariant(), Child = (Account)Find<ListBox>("ChildAccount").SelectedItem,
         };
         if (needsParent)
         {
@@ -101,9 +138,9 @@ sealed class Setup
         await Task.Run(() => Installer.Install(choice, text => window.Dispatcher.Invoke(() => Say(text))));
         Say("");
         Show("DonePanel");
-        Find<TextBlock>("DoneText").Text = choice.Child.IsAdministrator
+        Put("DoneText", choice.Child.IsAdministrator
             ? $"Khởi động lại máy để {choice.Child.Name} thành tài khoản thường.{(needsParent ? $" Từ giờ bố mẹ đăng nhập bằng {choice.ParentName}." : "")} Mọi thứ còn lại chỉnh trong Telegram.\nRestart the PC so {choice.Child.Name} becomes a standard account.{(needsParent ? $" From now on, parents sign in with {choice.ParentName}." : "")} Everything else is managed in Telegram."
-            : "HomeHours đang chạy. Mọi thứ còn lại chỉnh trong Telegram.\nHomeHours is running. Everything else is managed in Telegram.";
+            : "HomeHours đang chạy. Mọi thứ còn lại chỉnh trong Telegram.\nHomeHours is running. Everything else is managed in Telegram.");
         Find<Button>("RestartButton").Visibility = choice.Child.IsAdministrator ? Visibility.Visible : Visibility.Collapsed;
         Find<Button>("RestartButton").Click += (_, _) => Command.Start("shutdown.exe", "/r /t 3");
         Find<Button>("CloseButton").Click += (_, _) => window.Close();
@@ -115,14 +152,14 @@ sealed class Setup
     {
         var key = Find<TextBox>("RemoveKey").Text;
         if (!Installer.IsRemoveKey(key)) throw new InvalidOperationException("Mã chưa đúng. Mã nằm trong tin nhắn lúc kết nối máy, và ở trang quản lý, mục Cài đặt.\nThat key isn't right. It's in the message from when the PC was connected, and on the management page under Settings.");
-        Say("Đang gỡ... Removing...");
+        Say("Đang gỡ...\nRemoving...");
         var gone = await Task.Run(() => { Installer.RequestRemoval(key); return Installer.WaitRemoved(TimeSpan.FromSeconds(60)); });
         Say("");
         Show("DonePanel");
-        Find<TextBlock>("DoneTitle").Text = gone ? "Đã gỡ HomeHours · HomeHours removed" : "Đang gỡ HomeHours · Removing HomeHours";
-        Find<TextBlock>("DoneText").Text = gone
+        Put("DoneTitle", gone ? "Đã gỡ HomeHours\nHomeHours is removed" : "Đang gỡ HomeHours\nRemoving HomeHours");
+        Put("DoneText", gone
             ? "Trình duyệt và các cài đặt của Windows đã trở lại như cũ, riêng DNS được đặt về tự động. Tài khoản của con vẫn là tài khoản thường.\nThe browser and Windows settings are back to normal, with DNS set to automatic. Your child's account stays a standard account."
-            : "Đã nhận lệnh gỡ. Nếu chưa xong, khởi động lại máy là hoàn tất.\nThe removal request was received. If it hasn't finished, restart the PC to complete it.";
+            : "Đã nhận lệnh gỡ. Nếu chưa xong, khởi động lại máy là hoàn tất.\nThe removal request was received. If it hasn't finished, restart the PC to complete it.");
         Find<Button>("CloseButton").Click += (_, _) => window.Close();
     });
 

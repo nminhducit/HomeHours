@@ -10,7 +10,7 @@
 
 Parental controls for Windows 10 / 11 that parents run entirely from **Telegram**. Free, no ads, and **every log stays in your own Cloudflare account** - there is no vendor in the middle.
 
-One ~150 KB program on the child's PC, one Cloudflare Worker on your own free account. **Each family self-hosts, so each family owns its data.**
+One ~170 KB program on the child's PC, one Cloudflare Worker on your own free account. **Each family self-hosts, so each family owns its data.**
 
 > **Status - early.** The automated tests (agent + server) pass, and the pieces run end to end on Windows 10, but HomeHours has **not** been proven on a real child's PC yet. Run the [Verify](#verify-after-installing) steps before you rely on it.
 
@@ -67,7 +67,7 @@ In the child's account:
 | Sign in | The bot says "just opened the PC"; the PC shows "on" in the web page |
 | Open `bet365.com` | Blocked; the parent gets an alert |
 | Send `/lock` | The lock screen appears within about 15 seconds |
-| Child taps *Ask for 15 min*, parent taps *Give 15 min* | The PC unlocks |
+| Child picks *15 min* and a reason, parent taps *Give 15 min* | The PC unlocks |
 | Run an `.exe` downloaded from the web | Closed; the parent is asked to allow it |
 | Add and connect a VPN in Windows Settings | It cannot connect |
 

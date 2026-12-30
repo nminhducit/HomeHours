@@ -1,73 +1,108 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="HomeHours" Width="560" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterScreen" Background="White" Foreground="#191919" FontFamily="Segoe UI" FontSize="14">
+        Title="HomeHours" Width="700" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterScreen" Background="#eaf0f2" Foreground="#16303b" FontFamily="Segoe UI" FontSize="15">
+  <!-- A Tag holds both languages, Vietnamese first; Setup.Speak shows one of them. -->
   <Window.Resources>
-    <!-- Apple HIG: filled/gray buttons, filled rounded fields, systemBlue #007aff. -->
     <Style TargetType="Button">
-      <Setter Property="Padding" Value="20,10"/><Setter Property="Margin" Value="0,0,10,0"/><Setter Property="Background" Value="#ececef"/><Setter Property="BorderBrush" Value="Transparent"/><Setter Property="Foreground" Value="#007aff"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Background" Value="#16303b"/><Setter Property="Foreground" Value="White"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="10,0,0,0"/><Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-        <Border x:Name="Face" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center"/></Border>
+        <Border x:Name="Face" Background="{TemplateBinding Background}" CornerRadius="6" Padding="22,10"><ContentPresenter HorizontalAlignment="Center"/></Border>
         <ControlTemplate.Triggers>
-          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Opacity" Value="0.7"/></Trigger>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Opacity" Value="0.85"/></Trigger>
           <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Face" Property="Opacity" Value="0.4"/></Trigger>
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
-    <Style x:Key="Main" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="#007aff"/><Setter Property="Foreground" Value="White"/></Style>
-    <Style TargetType="Label"><Setter Property="Padding" Value="0,14,0,6"/></Style>
-    <Style TargetType="TextBox">
-      <Setter Property="Padding" Value="12,10"/><Setter Property="Background" Value="#f2f2f7"/><Setter Property="BorderBrush" Value="Transparent"/>
-      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
-        <Border x:Name="Face" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="{TemplateBinding Padding}"><ScrollViewer x:Name="PART_ContentHost"/></Border>
-        <ControlTemplate.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="#007aff"/></Trigger></ControlTemplate.Triggers>
+    <Style x:Key="Quiet" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#16303b"/></Style>
+    <Style x:Key="Tongue" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="#48616b"/><Setter Property="Margin" Value="18,0,0,0"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+        <Grid Background="Transparent" MinHeight="32"><ContentPresenter VerticalAlignment="Center"/><Border x:Name="Line" Height="2" VerticalAlignment="Bottom"/></Grid>
+        <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="Line" Property="Background" Value="#16303b"/><Setter Property="Foreground" Value="#16303b"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger></ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
-    <Style TargetType="PasswordBox">
-      <Setter Property="Padding" Value="12,10"/><Setter Property="Background" Value="#f2f2f7"/><Setter Property="BorderBrush" Value="Transparent"/>
-      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="PasswordBox">
-        <Border x:Name="Face" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="{TemplateBinding Padding}"><ScrollViewer x:Name="PART_ContentHost"/></Border>
-        <ControlTemplate.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="#007aff"/></Trigger></ControlTemplate.Triggers>
+    <Style TargetType="ListBoxItem">
+      <Setter Property="Foreground" Value="#48616b"/><Setter Property="Margin" Value="0,0,26,0"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+        <Grid Background="Transparent" MinHeight="34"><ContentPresenter VerticalAlignment="Center"/><Border x:Name="Line" Height="2" VerticalAlignment="Bottom"/></Grid>
+        <ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="Line" Property="Background" Value="#16303b"/><Setter Property="Foreground" Value="#16303b"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger></ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
-    <Style TargetType="ComboBox"><Setter Property="Padding" Value="10"/><Setter Property="Background" Value="#f2f2f7"/><Setter Property="BorderBrush" Value="Transparent"/></Style>
-    <Style x:Key="Title" TargetType="TextBlock"><Setter Property="FontSize" Value="27"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
-    <Style x:Key="Note" TargetType="TextBlock"><Setter Property="Foreground" Value="#8a8a8e"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="LineHeight" Value="21"/></Style>
+    <Style TargetType="Label"><Setter Property="Padding" Value="0,7,16,0"/><Setter Property="Foreground" Value="#48616b"/></Style>
+    <Style TargetType="TextBox"><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#16303b"/><Setter Property="CaretBrush" Value="#16303b"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
+        <Grid MinHeight="34" Background="Transparent"><ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Margin="-2,0,0,0"/><Border x:Name="Line" VerticalAlignment="Bottom" Height="1" Background="#48616b"/></Grid>
+        <ControlTemplate.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Line" Property="Height" Value="2"/><Setter TargetName="Line" Property="Background" Value="#16303b"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter></Style>
+    <Style TargetType="PasswordBox"><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#16303b"/><Setter Property="CaretBrush" Value="#16303b"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="PasswordBox">
+        <Grid MinHeight="34" Background="Transparent"><ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Margin="-2,0,0,0"/><Border x:Name="Line" VerticalAlignment="Bottom" Height="1" Background="#48616b"/></Grid>
+        <ControlTemplate.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Line" Property="Height" Value="2"/><Setter TargetName="Line" Property="Background" Value="#16303b"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter></Style>
+    <Style x:Key="Title" TargetType="TextBlock"><Setter Property="FontSize" Value="31"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
+    <Style x:Key="Note" TargetType="TextBlock"><Setter Property="Margin" Value="0,8,0,0"/><Setter Property="Foreground" Value="#48616b"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="LineHeight" Value="22"/>
+      <Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers></Style>
+    <Style x:Key="Band" TargetType="Border"><Setter Property="Background" Value="#cbdce3"/><Setter Property="Padding" Value="30,24,30,28"/></Style>
+    <Style x:Key="Section" TargetType="Border"><Setter Property="BorderBrush" Value="#b9c9cf"/><Setter Property="BorderThickness" Value="0,0,0,1"/><Setter Property="Padding" Value="30,16,30,20"/></Style>
   </Window.Resources>
-  <StackPanel Margin="28,24,28,24">
+  <StackPanel>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="30,8">
+      <RadioButton x:Name="Vietnamese" Style="{StaticResource Tongue}" GroupName="Tongue" Content="Tiếng Việt"/>
+      <RadioButton x:Name="English" Style="{StaticResource Tongue}" GroupName="Tongue" Content="English"/>
+    </StackPanel>
     <StackPanel x:Name="InstallPanel">
-      <TextBlock Style="{StaticResource Title}" Text="Kết nối máy này với bố mẹ&#10;Connect this PC to the parents"/>
-      <TextBlock Style="{StaticResource Note}" Margin="0,6,0,0" Text="Làm một lần. Sau đó chỉnh từ xa trong Telegram. Nhật ký nằm trên Cloudflare của chính gia đình bạn, người làm ra HomeHours không đọc được.&#10;Do this once. After that, manage it remotely in Telegram. The logs stay on your own family's Cloudflare, where the makers of HomeHours can't read them."/>
-      <Label Content="Con dùng tài khoản nào? · Which account does your child use?" Target="{Binding ElementName=ChildAccount}"/>
-      <ComboBox x:Name="ChildAccount" Padding="8"/>
-      <TextBlock x:Name="AccountNote" Style="{StaticResource Note}" Margin="0,8,0,0"/>
+      <Border Style="{StaticResource Band}"><StackPanel>
+        <TextBlock Style="{StaticResource Title}" Tag="Cài đặt Agent&#10;Agent setup"/>
+        <TextBlock Margin="0,8,0,0" FontSize="17" TextWrapping="Wrap" LineHeight="25" Tag="Làm một lần. Sau đó chỉnh từ xa trong Telegram.&#10;Do this once. After that, manage it from Telegram."/>
+      </StackPanel></Border>
+      <Border Style="{StaticResource Section}"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="196"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Label Tag="Con dùng tài khoản&#10;Your child uses" Target="{Binding ElementName=ChildAccount}"/>
+        <StackPanel Grid.Column="1">
+          <ListBox x:Name="ChildAccount" Background="Transparent" BorderThickness="0" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"><ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel></ListBox>
+          <TextBlock x:Name="AccountNote" Style="{StaticResource Note}"/>
+        </StackPanel>
+      </Grid></Border>
       <StackPanel x:Name="ParentPanel">
-        <Label Content="Tên tài khoản mới của bố mẹ · New parent account name" Target="{Binding ElementName=ParentName}"/>
-        <TextBox x:Name="ParentName" Text="BoMe" MaxLength="20"/>
-        <Grid>
-          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
-          <StackPanel><Label Content="Mật khẩu · Password" Target="{Binding ElementName=Password}"/><PasswordBox x:Name="Password"/></StackPanel>
-          <StackPanel Grid.Column="2"><Label Content="Nhập lại · Again" Target="{Binding ElementName=PasswordAgain}"/><PasswordBox x:Name="PasswordAgain"/></StackPanel>
-        </Grid>
-        <TextBlock Style="{StaticResource Note}" Margin="0,8,0,0" Text="Đừng cho con biết mật khẩu này. Don't tell your child this password."/>
+      <Border Style="{StaticResource Section}"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="196"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Label Tag="Tài khoản của bố mẹ&#10;Parent account" Target="{Binding ElementName=ParentName}"/>
+        <StackPanel Grid.Column="1"><TextBox x:Name="ParentName" Text="BoMe" MaxLength="20"/></StackPanel>
+      </Grid></Border>
+      <Border Style="{StaticResource Section}"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="196"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Label Tag="Mật khẩu của bố mẹ&#10;Parent password" Target="{Binding ElementName=Password}"/>
+        <StackPanel Grid.Column="1"><PasswordBox x:Name="Password"/>
+          <TextBlock Style="{StaticResource Note}" Tag="Ít nhất 6 ký tự. Đừng cho con biết.&#10;At least 6 characters. Don't tell your child."/></StackPanel>
+      </Grid></Border>
+      <Border Style="{StaticResource Section}"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="196"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Label Tag="Nhập lại mật khẩu&#10;Password again" Target="{Binding ElementName=PasswordAgain}"/>
+        <StackPanel Grid.Column="1"><PasswordBox x:Name="PasswordAgain"/></StackPanel>
+      </Grid></Border>
       </StackPanel>
-      <Label Content="Địa chỉ kết nối bot đã gửi · Connection address the bot sent" Target="{Binding ElementName=Address}"/>
-      <TextBox x:Name="Address"/>
-      <Button x:Name="InstallButton" Style="{StaticResource Main}" Content="Cài đặt · Install" IsDefault="True" HorizontalAlignment="Left" Margin="0,22,0,0"/>
+      <Border Style="{StaticResource Section}"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="196"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Label Tag="Địa chỉ bot đã gửi&#10;Address from the bot" Target="{Binding ElementName=Address}"/>
+        <StackPanel Grid.Column="1"><TextBox x:Name="Address"/>
+          <TextBlock Style="{StaticResource Note}" Tag="Nhật ký nằm trên Cloudflare của nhà bạn. Người làm ra HomeHours không đọc được.&#10;The logs stay on your own family's Cloudflare. The makers of HomeHours can't read them."/></StackPanel>
+      </Grid></Border>
+      <Button x:Name="InstallButton" Tag="Cài đặt&#10;Install" IsDefault="True" HorizontalAlignment="Right" Margin="30,20,30,0"/>
     </StackPanel>
     <StackPanel x:Name="RemovePanel">
-      <TextBlock Style="{StaticResource Title}" Text="HomeHours đang bảo vệ máy này&#10;HomeHours is protecting this PC"/>
-      <TextBlock Style="{StaticResource Note}" Margin="0,6,0,0" Text="Giờ giấc và mọi thứ khác chỉnh trong Telegram. Ở đây chỉ để gỡ cài đặt.&#10;Hours and everything else are managed in Telegram. This window is only for uninstalling."/>
-      <Label Content="Mã gỡ cài đặt · Uninstall key" Target="{Binding ElementName=RemoveKey}"/>
-      <TextBox x:Name="RemoveKey"/>
-      <Button x:Name="RemoveButton" Content="Gỡ HomeHours · Remove HomeHours" HorizontalAlignment="Left" Margin="0,22,0,0"/>
+      <Border Style="{StaticResource Band}"><StackPanel>
+        <TextBlock Style="{StaticResource Title}" Tag="HomeHours đang chạy trên máy này&#10;HomeHours is running on this PC"/>
+        <TextBlock Margin="0,8,0,0" FontSize="17" TextWrapping="Wrap" LineHeight="25" Tag="Giờ giấc chỉnh trong Telegram. Ở đây chỉ để gỡ.&#10;Hours are managed in Telegram. This window is only for removing it."/>
+      </StackPanel></Border>
+      <Border Style="{StaticResource Section}"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="196"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Label Tag="Mã gỡ cài đặt&#10;Uninstall key" Target="{Binding ElementName=RemoveKey}"/>
+        <StackPanel Grid.Column="1"><TextBox x:Name="RemoveKey"/>
+          <TextBlock Style="{StaticResource Note}" Tag="Có trong tin nhắn của bot lúc kết nối máy, và ở trang quản lý, mục Cài đặt.&#10;It is in the bot's message from when the PC was connected, and on the management page under Settings."/></StackPanel>
+      </Grid></Border>
+      <Button x:Name="RemoveButton" Tag="Gỡ&#10;Remove" HorizontalAlignment="Right" Margin="30,20,30,0"/>
     </StackPanel>
     <StackPanel x:Name="DonePanel">
-      <TextBlock x:Name="DoneTitle" Style="{StaticResource Title}" Text="Xong · Done"/>
-      <TextBlock x:Name="DoneText" Style="{StaticResource Note}" Margin="0,8,0,0"/>
-      <StackPanel Orientation="Horizontal" Margin="0,22,0,0">
-        <Button x:Name="RestartButton" Style="{StaticResource Main}" Content="Khởi động lại máy · Restart"/>
-        <Button x:Name="CloseButton" Content="Đóng · Close"/>
+      <Border Style="{StaticResource Band}"><StackPanel>
+        <TextBlock x:Name="DoneTitle" Style="{StaticResource Title}" Tag="Đã cài xong&#10;All set"/>
+        <TextBlock x:Name="DoneText" Margin="0,8,0,0" FontSize="17" TextWrapping="Wrap" LineHeight="25" Tag=""/>
+      </StackPanel></Border>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="30,20,30,0">
+        <Button x:Name="CloseButton" Style="{StaticResource Quiet}" Tag="Đóng&#10;Close"/>
+        <Button x:Name="RestartButton" Tag="Khởi động lại máy&#10;Restart the PC"/>
       </StackPanel>
     </StackPanel>
-    <TextBlock x:Name="Status" Style="{StaticResource Note}" Margin="0,14,0,0" MinHeight="21" AutomationProperties.LiveSetting="Polite"/>
+    <TextBlock x:Name="Status" Margin="30,-32,240,28" MinHeight="22" VerticalAlignment="Bottom" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
   </StackPanel>
 </Window>

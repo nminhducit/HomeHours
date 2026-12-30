@@ -10,7 +10,7 @@
 
 Bố mẹ quản lý máy tính Windows 10 / 11 của con từ xa, hoàn toàn qua **Telegram**. Miễn phí, không quảng cáo, và **mọi nhật ký nằm trong tài khoản Cloudflare của chính bạn** - không có bên trung gian nào.
 
-Một chương trình ~150 KB trên máy của con, một Cloudflare Worker trên tài khoản miễn phí của bạn. **Mỗi nhà tự host, nên mỗi nhà giữ dữ liệu của mình.**
+Một chương trình ~170 KB trên máy của con, một Cloudflare Worker trên tài khoản miễn phí của bạn. **Mỗi nhà tự host, nên mỗi nhà giữ dữ liệu của mình.**
 
 > **Trạng thái - giai đoạn đầu.** Các bài kiểm tra tự động (máy con + máy chủ) đều đạt, các phần đã chạy nối với nhau trên Windows 10, nhưng **chưa được kiểm chứng trên máy một đứa trẻ thật**. Hãy làm phần [Kiểm tra sau khi cài](#kiểm-tra-sau-khi-cài) trước khi tin vào nó.
 
@@ -67,7 +67,7 @@ Trong tài khoản của con:
 | Đăng nhập | Bot báo "vừa mở máy"; máy hiện "đang bật" ở trang quản lý |
 | Mở `bet365.com` | Không vào được, bố mẹ nhận cảnh báo |
 | Nhắn *khoá máy ngay* | Màn hình khoá hiện ra trong khoảng 15 giây |
-| Con bấm *Xin 15 phút*, bố mẹ bấm *Cho 15 phút* | Máy tự mở lại |
+| Con chọn *15 phút* và một lý do, bố mẹ bấm *Cho 15 phút* | Máy tự mở lại |
 | Chạy một file `.exe` tải từ mạng | Bị đóng, bố mẹ được hỏi có cho phép không |
 | Thêm và kết nối VPN trong Cài đặt Windows | Không kết nối được |
 

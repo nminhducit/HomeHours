@@ -2,6 +2,20 @@
 
 `server/release.mjs` takes the text of a version from here, and parents open it when the bot tells them about an update. So write it for them: what they will notice, in Vietnamese first, then in English.
 
+## 1.3.0
+
+- **Màn khoá mới, gọn hơn.** Con thấy ngay còn bao lâu thì máy mở lại và mở để làm gì, cạnh dòng thời gian của ngày hôm nay.
+- **Xin thêm giờ bằng hai chạm:** chọn số phút, rồi chọn hoặc gõ lý do. Bố mẹ luôn biết con xin để làm gì.
+- **Lời nhắc dễ đọc hơn:** số phút còn lại hiện to. Tin bạn nhắn cho con có tiêu đề "Bố mẹ nhắn".
+- **Cửa sổ cài đặt mới** trên máy của con, tiếng Việt hoặc tiếng Anh.
+
+---
+
+- **A new, simpler lock screen.** Your child sees at once how long until the PC opens and what for, beside the line of the day.
+- **Asking for more time takes two taps:** how long, then a reason to pick or type. You always know what the time is for.
+- **Notices are easier to read:** the minutes left are large, and a message from you says that it is from you.
+- **A new setup window** on the child's PC, in Vietnamese or English.
+
 ## 1.2.0
 
 - **HomeHours tự lên bản mới.** Bot, trang quản lý và máy của con tự cập nhật. Mỗi lần xong, bot báo cho bạn.

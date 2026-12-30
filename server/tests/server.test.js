@@ -114,6 +114,12 @@ test('the child asks for time: every parent is asked, the first answer counts, t
   assert.equal((await family.sync({ session: { sid: 'S-1', mode: 'play' }, shown: [answer.notices[0].id] })).notices.length, 0);
 });
 
+test('the child reads who a message is from', async () => {
+  const family = await startFamily('2026-12-28T18:00');
+  await family.says('nhắn con: xuống ăn cơm nhé');
+  assert.equal((await family.sync({ session: { sid: 'S-1', mode: 'play' } })).notices[0].text, 'Bố mẹ nhắn: xuống ăn cơm nhé');
+});
+
 test('an unknown program can be approved or refused with one tap', async () => {
   const family = await startFamily('2026-12-28T18:00');
   await family.sync({ asks: [{ sid: 'S-1', seq: 1, kind: 'app', id: 'signer:Zoom', name: 'Zoom' }, { sid: 'S-1', seq: 2, kind: 'app', id: 'sha256:ab', name: 'game.exe' }] });

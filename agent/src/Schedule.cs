@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace HomeHours;
@@ -6,12 +7,32 @@ namespace HomeHours;
 public enum Mode { Study, Play, Extra, Locked }
 
 /// <summary>What the child may do now and for how many more minutes. If nothing: why, what comes next, and whether extra time would open the PC.</summary>
-sealed class Verdict(Mode mode, double minutesLeft, string reason = "", string detail = "", bool canAsk = true)
+sealed class Verdict(Mode mode, double minutesLeft, string reason = "", string detail = "", bool canAsk = true, Opening opens = null)
 {
     public readonly Mode Mode = mode;
     public readonly double MinutesLeft = minutesLeft;
     public readonly string Reason = reason, Detail = detail;
     public readonly bool CanAsk = canAsk;
+    public readonly Opening Opens = opens;
+}
+
+/// <summary>When the PC opens by itself, in minutes since midnight of its day.</summary>
+public sealed class Opening
+{
+    public int At;
+    public bool Tomorrow, Study;
+    public override string ToString() => AgentText.T.ReopenAt(TimeSpan.FromMinutes(At).ToString(@"hh\:mm"), Tomorrow, Study);
+}
+
+/// <summary>One line of the lock screen: from this minute on, this. What is a Mode, or "Rest" or "Over".</summary>
+public sealed class DayLine { public int At; public string What; }
+
+/// <summary>The day as the lock screen draws it. Minutes since midnight.</summary>
+public sealed class DayPicture
+{
+    public int Now, LockedAt;
+    public Opening Opens;             // null when neither today nor tomorrow has a time
+    public List<DayLine> Before = [], After = [];
 }
 
 static class Schedule
@@ -20,7 +41,7 @@ static class Schedule
     /// <param name="danger">Given when the PC is in a state that must stay locked, such as behind a VPN.</param>
     public static Verdict Decide(Rules rules, DateTime local, long now, double playedMinutes, Verdict danger = null)
     {
-        if (rules.LockUntil > now) return new Verdict(Mode.Locked, 0, AgentText.T.LockedByParent, Reopening(rules, local, local.AddSeconds(rules.LockUntil - now), playedMinutes).Text);
+        if (rules.LockUntil > now) return Locked(AgentText.T.LockedByParent, Reopening(rules, local, local.AddSeconds(rules.LockUntil - now), playedMinutes));
         if (danger != null) return danger;
         if (rules.ExtraUntil > now) return new Verdict(Mode.Extra, (rules.ExtraUntil - now) / 60.0);
 
@@ -30,8 +51,28 @@ static class Schedule
         if (Covering(day.Study, minute) is { } study) return new Verdict(Mode.Study, study[1] - minute);
         var play = Covering(day.Play, minute);
         if (play != null && quota > 0) return new Verdict(Mode.Play, Math.Min(play[1] - minute, quota));
-        var (today, text) = Reopening(rules, local, local, playedMinutes);
-        return new Verdict(Mode.Locked, 0, play != null ? AgentText.T.PlayedOut : today ? AgentText.T.NotYet : AgentText.T.DoneToday, text);
+        var opens = Reopening(rules, local, local, playedMinutes);
+        return Locked(play != null ? AgentText.T.PlayedOut : opens is { Tomorrow: false } ? AgentText.T.NotYet : AgentText.T.DoneToday, opens);
+    }
+
+    static Verdict Locked(string reason, Opening opens) => new(Mode.Locked, 0, reason, opens?.ToString() ?? "", opens: opens);
+
+    /// <summary>What today was used for, and what comes when the PC opens today. Null in a state that time does not end, such as a VPN.</summary>
+    public static DayPicture Picture(Rules rules, DateTime local, DayCount count, Verdict verdict)
+    {
+        if (!verdict.CanAsk) return null;
+        var picture = new DayPicture { Now = (int)local.TimeOfDay.TotalMinutes, LockedAt = count.Used.LastOrDefault()?.To ?? 0, Opens = verdict.Opens };
+        picture.Before = count.Used.Skip(count.Used.Count - 2).Select(used => new DayLine { At = used.From, What = used.Mode }).ToList();
+        if (verdict.Opens is not { Tomorrow: false } opens) return picture;
+
+        var plain = new Rules { Days = rules.Days, Dates = rules.Dates };
+        var first = Decide(plain, local.Date.AddMinutes(opens.At), 0, count.Play / 60);
+        picture.After.Add(new DayLine { At = opens.At, What = first.Mode.ToString() });
+        var end = (int)Math.Round(opens.At + first.MinutesLeft);
+        if (end >= 1440) return picture;
+        var then = Decide(plain, local.Date.AddMinutes(end + 0.05), 0, count.Play / 60 + (first.Mode == Mode.Play ? first.MinutesLeft : 0));
+        picture.After.Add(new DayLine { At = end, What = then.Mode != Mode.Locked ? then.Mode.ToString() : then.Opens is { Tomorrow: false } ? "Rest" : "Over" });
+        return picture;
     }
 
     public static DayPlan PlanFor(Rules rules, DateTime local) =>
@@ -39,8 +80,8 @@ static class Schedule
 
     static int[] Covering(int[][] periods, double minute) => periods.FirstOrDefault(period => minute >= period[0] && minute < period[1]);
 
-    /// <summary>When the PC opens by itself, looking from a moment to the end of tomorrow. Says nothing when neither day has a time.</summary>
-    static (bool Today, string Text) Reopening(Rules rules, DateTime local, DateTime from, double playedMinutes)
+    /// <summary>When the PC opens by itself, looking from a moment to the end of tomorrow. Null when neither day has a time.</summary>
+    static Opening Reopening(Rules rules, DateTime local, DateTime from, double playedMinutes)
     {
         for (var date = from.Date; date <= local.Date.AddDays(1); date = date.AddDays(1))
         {
@@ -50,9 +91,9 @@ static class Schedule
             var next = day.Study.Select(period => (At: Math.Max(period[0], after), Until: period[1], Study: true))
                 .Concat(canPlay ? day.Play.Select(period => (At: Math.Max(period[0], after), Until: period[1], Study: false)) : [])
                 .Where(period => period.Until > after).OrderBy(period => period.At).FirstOrDefault();   // at the same minute study comes first, as above
-            if (next.Until > 0) return (date == local.Date, AgentText.T.ReopenAt(TimeSpan.FromMinutes(next.At).ToString(@"hh\:mm"), date > local.Date, next.Study));
+            if (next.Until > 0) return new Opening { At = (int)next.At, Tomorrow = date > local.Date, Study = next.Study };
         }
-        return (false, "");
+        return null;
     }
 }
 

@@ -53,7 +53,7 @@ interface ICompanion
     bool Connected { get; }
     string App { get; }
     string Page { get; }        // page title, for the filtered browsers only
-    void Show(Verdict verdict);
+    void Show(Verdict verdict, DayPicture day);
     void Say(string text);
     IEnumerable<AskRow> TakeAsks();
 }
@@ -106,6 +106,7 @@ sealed class Guard(IMachine machine, ICompanion companion, Journal journal, Trus
             lockAt = 0;
             if (verdict.Mode == Mode.Play) count.Play += elapsed;
             if (study) count.Study += elapsed;
+            count.Use(verdict.Mode, (int)local.TimeOfDay.TotalMinutes);
             journal.AddUsage(seat.Sid, local, elapsed, verdict.Mode, companion.App ?? AgentText.T.UnknownApp, companion.Page ?? "");
             ApplyBrowserRules(seat, child, study);
             Warn(child, verdict, local, now, count.Play / 60);
@@ -114,7 +115,7 @@ sealed class Guard(IMachine machine, ICompanion companion, Journal journal, Trus
         JudgePrograms(seat, child, study, now);
         KeepCompanion(seat, now);
         foreach (var ask in companion.TakeAsks()) TakeAsk(seat, ask, now);
-        companion.Show(verdict);
+        companion.Show(verdict, verdict.Mode == Mode.Locked ? Schedule.Picture(child.Rules, local, count, verdict) : null);
         if (verdict.Mode == Mode.Locked) LockSoon(seat, verdict, now);
     }
 
