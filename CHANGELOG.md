@@ -2,6 +2,14 @@
 
 `server/release.mjs` takes the text of a version from here, and parents open it when the bot tells them about an update. So write it for them: what they will notice, in Vietnamese first, then in English.
 
+## 1.4.0
+
+- **Màn khoá chặt hơn.** Khi máy đang khoá, con không còn bấm Alt+Tab, phím Windows hay Ctrl+Shift+Esc để lách ra ngoài được nữa.
+
+---
+
+- **A firmer lock screen.** While the PC is locked, your child can no longer press Alt+Tab, the Windows key or Ctrl+Shift+Esc to slip past it.
+
 ## 1.3.0
 
 - **Màn khoá mới, gọn hơn.** Con thấy ngay còn bao lâu thì máy mở lại và mở để làm gì, cạnh dòng thời gian của ngày hôm nay.
