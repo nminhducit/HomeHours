@@ -10,11 +10,19 @@ process.chdir(import.meta.dirname);
 console.log(`HomeHours - set up the server (once, about 10 minutes)
 
 You need three things, all free:
-  1) A Cloudflare account - the browser opens in a moment so you can sign in (no account yet? click "Sign Up", no card needed).
-  2) A Telegram bot - open @BotFather, send /newbot, pick a name; it gives you a "token" to paste here later.
-  3) Only if you change the source: Build Tools for Visual Studio with ".NET desktop build tools". If you change nothing, skip it - HomeHours.exe is downloaded from GitHub.
 
-Just follow the lines below. There is no other file to open and no other command to run.`);
+  1) A Cloudflare account. The browser opens in a moment so you
+     can sign in. No account yet? Click "Sign Up" - no card needed.
+
+  2) A Telegram bot. Open @BotFather, send /newbot, pick a name;
+     it gives you a "token" to paste here later.
+
+  3) Only if you change the source code: the free Build Tools for
+     Visual Studio with ".NET desktop build tools". If you change
+     nothing, skip it - HomeHours.exe is downloaded from GitHub.
+
+Just follow the lines below. There is no other file to open and
+no other command to run.`);
 const step = (text) => console.log(`\n${text}`);
 function wrangler(args, { input, show, allowFail } = {}) {
   const result = spawnSync('npx', ['--yes', 'wrangler@4', ...args], { shell: true, encoding: 'utf8', input, stdio: show ? 'inherit' : [input ? 'pipe' : 'inherit', 'pipe', 'pipe'], env: { ...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true' } }); // the banner advertises another tool, which puzzles a parent
@@ -28,14 +36,18 @@ step('Building HomeHours.exe...');
 const version = /Version = "([\d.]+)"/.exec(readFileSync('../agent/src/Program.cs', 'utf8'))[1];
 const built = spawnSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', '..\\agent\\build.ps1'], { stdio: 'inherit' }).status;
 if (built === 2) { // no C# compiler on this PC: take the signed program from GitHub instead of building it
-  step(`No C# compiler here. Downloading the signed HomeHours.exe ${version} from GitHub...`);
+  step(`No C# compiler on this PC.
+Downloading the signed HomeHours.exe ${version} from GitHub...`);
   try {
     const release = await fetchRelease(version); // same file the families update from; its signature is checked
     const bytes = release.part(release.files[release.manifest['/HomeHours.exe'].hash].at);
     writeFileSync('public/HomeHours.exe', Buffer.from(Buffer.from(bytes).toString('utf8'), 'base64'));
   } catch (error) {
-    console.error(`\nThe C# compiler is missing and HomeHours.exe ${version} could not be downloaded from GitHub: ${error.message}
-Install the free Build Tools for Visual Studio (choose ".NET desktop build tools") and run this again, or check your connection and run it again.
+    console.error(`\nThe C# compiler is missing and HomeHours.exe ${version}
+could not be downloaded from GitHub: ${error.message}
+Either install the free Build Tools for Visual Studio (choose
+".NET desktop build tools"), or check your connection, then run
+this again.
 https://visualstudio.microsoft.com/downloads/#build-tools-for-visual-studio-2022`);
     process.exit(1);
   }
@@ -64,7 +76,9 @@ const deployArgs = ['deploy', '--var', `AGENT_VERSION:${version}`, '--var', `AGE
 const findAddress = (text) => /https:\/\/[\w.-]+\.workers\.dev/.exec(text)?.[0];
 let out = wrangler(deployArgs, { allowFail: true });
 if (!findAddress(out) && /workers\.dev subdomain/i.test(out)) { // a brand-new account has no workers.dev subdomain; wrangler can register one right here
-  step('This Cloudflare account needs a workers.dev subdomain (chosen once). Below, answer Yes and type a short name - it becomes part of your server address.');
+  step(`This Cloudflare account needs a workers.dev subdomain, chosen
+once. Below, answer Yes and type a short name - it becomes part of
+your server's web address.`);
   wrangler(deployArgs, { show: true }); // interactive: wrangler asks for the name, registers it, and deploys
   out = wrangler(deployArgs, { allowFail: true }); // deploy again, this time reading the address back
 }
@@ -73,7 +87,8 @@ if (!address) { console.error(out || 'Could not read the server address from wra
 
 const secrets = wrangler(['secret', 'list']);
 if (!secrets.includes('BOT_TOKEN')) {
-  step('Paste the token from @BotFather, then press Enter. It goes straight to Cloudflare and is not stored on this PC.');
+  step(`Paste the token from @BotFather, then press Enter.
+It goes straight to Cloudflare and is not stored on this PC.`);
   wrangler(['secret', 'put', 'BOT_TOKEN'], { show: true });
 }
 if (!secrets.includes('UPDATE_TOKEN')) askForUpdateKey('');
@@ -91,26 +106,31 @@ do {
   }
   if (!answer?.bot) {
     console.error(answer?.error // the token is kept at Cloudflare by now, so this script would not ask for it again
-      ? 'Telegram did not accept this token. Run "npx wrangler@4 secret put BOT_TOKEN" in the server folder to paste it again, then run "node deploy.mjs" again.'
-      : 'The server has not answered yet. Run "node deploy.mjs" again in a minute.');
+      ? 'Telegram did not accept this token. In the server folder run\n"npx wrangler@4 secret put BOT_TOKEN" to paste it again, then run\n"node deploy.mjs" again.'
+      : 'The server has not answered yet. Run "node deploy.mjs" again\nin a minute.');
     process.exit(1);
   }
 } while (answer.updates === false && askForUpdateKey('Cloudflare does not accept the update key it has, so a new one is needed.\n\n'));
 
 const updates = answer.updates
   ? 'Automatic updates: on. The bot tells you about each one.'
-  : 'Automatic updates: off. The bot tells you how to get each new version. To turn them on, run this again.';
+  : 'Automatic updates: off. The bot tells you how to get each new\nversion. To turn them on, run this again.';
 console.log(`\nDone. The server: ${address}\n${updates}\nThe first time, open this link on your phone to become the manager:\n\n    https://t.me/${answer.bot}?start=${claim}\n`);
 
 // With this key the server can replace its own code when a release comes out, see src/update.js.
 // "choice" is a part of Windows. Reading the keyboard in here instead would take keystrokes away from wrangler, which asks for the key itself.
 function askForUpdateKey(problem) {
-  step(`${problem}Automatic updates (recommended): the bot, the web page and your child's PC move to new versions by themselves, without running this again.
-They need a Cloudflare key. It can only change Workers in your own account, goes straight to Cloudflare and is not stored on this PC.
-  1) Press C: the browser opens the page that creates the key, everything is filled in.
-  2) At the bottom click "Review token", then "Create token", then copy the key.
+  step(`${problem}Automatic updates (recommended): the bot, the web page
+and your child's PC move to new versions by themselves, without
+running this again.
+They need a Cloudflare key. It can only change Workers in your own
+account, goes straight to Cloudflare and is not stored on this PC.
+  1) Press C: the browser opens the page that creates the key,
+     with everything filled in.
+  2) At the bottom click "Review token", then "Create token",
+     then copy the key.
   3) Come back here, paste it and press Enter.
-Press K to skip. The bot then tells you how to get each new version by hand.`);
+Press K to skip. The bot then tells you how to update by hand.`);
   if (spawnSync('choice', ['/c', 'CK', '/n'], { stdio: 'inherit' }).status !== 1) return false;
   const page = `https://dash.cloudflare.com/?to=/:account/api-tokens&permissionGroupKeys=${encodeURIComponent('[{"key":"workers_scripts","type":"edit"}]')}&name=HomeHours`;
   spawnSync('rundll32', ['url.dll,FileProtocolHandler', page]);
