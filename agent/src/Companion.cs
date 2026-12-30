@@ -196,8 +196,22 @@ static class Companion
     }
 
     static Window toast;
+    static System.Media.SoundPlayer beep;
+
+    // HomeHours' own notification sound: one file that already holds the two beeps, played on its own thread.
+    static void Beep()
+    {
+        try
+        {
+            if (beep == null) { beep = new System.Media.SoundPlayer(Assembly.GetExecutingAssembly().GetManifestResourceStream("beep.wav")); beep.Load(); }
+            beep.Play();
+        }
+        catch (Exception problem) when (problem is IOException or InvalidOperationException) { }
+    }
+
     internal static void ShowToast(string text)
     {
+        Beep();
         // The lock screen goes back on top every two seconds and covers the toast, so it shows the parents' answer itself.
         // The toast still comes, for when that answer opened the PC.
         if (screen?.Window.IsVisible == true) screen.Answer(text);

@@ -15,7 +15,7 @@ $assemblies = @(
 )
 $options = @('/nologo', '/noconfig', '/nostdlib', '/langversion:latest', '/optimize+', '/utf8output', '/warnaserror+', '/nowarn:1701,1702,649')   # 649: fields that JSON fills
 $options += $assemblies | ForEach-Object { "/reference:$framework\$_.dll" }
-$options += Get-ChildItem "$PSScriptRoot\src\*.xaml" | ForEach-Object { "/resource:$($_.FullName),$($_.Name)" }
+$options += Get-ChildItem "$PSScriptRoot\src\*.xaml", "$PSScriptRoot\src\*.wav" | ForEach-Object { "/resource:$($_.FullName),$($_.Name)" }
 
 if ($Test) {
     $output = Join-Path $env:TEMP "HomeHours-tests-$PID.exe"
