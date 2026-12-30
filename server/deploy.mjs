@@ -63,18 +63,13 @@ const hash = createHash('sha256').update(readFileSync('public/HomeHours.exe')).d
 const deployArgs = ['deploy', '--var', `AGENT_VERSION:${version}`, '--var', `AGENT_HASH:${hash}`, '--var', `ACCOUNT:${account}`];
 const findAddress = (text) => /https:\/\/[\w.-]+\.workers\.dev/.exec(text)?.[0];
 let out = wrangler(deployArgs, { allowFail: true });
-if (!findAddress(out) && /workers\.dev subdomain/i.test(out)) { // a brand-new Cloudflare account has no workers.dev subdomain yet; it is picked once
-  step(`This Cloudflare account has no workers.dev subdomain yet. It is picked once, now; the browser opens the page.
-  1) Choose a name and set it up (it becomes part of your server's address).
-  2) Come back here and press any key.`);
-  const page = `https://dash.cloudflare.com/${account}/workers/onboarding`;
-  spawnSync('rundll32', ['url.dll,FileProtocolHandler', page]);
-  console.log(`Browser did not open? Open this page:\n${page}\n`);
-  spawnSync('pause', [], { shell: true, stdio: 'inherit' });
-  out = wrangler(deployArgs); // exits with the error if it still fails
+if (!findAddress(out) && /workers\.dev subdomain/i.test(out)) { // a brand-new account has no workers.dev subdomain; wrangler can register one right here
+  step('This Cloudflare account needs a workers.dev subdomain (chosen once). Below, answer Yes and type a short name - it becomes part of your server address.');
+  wrangler(deployArgs, { show: true }); // interactive: wrangler asks for the name, registers it, and deploys
+  out = wrangler(deployArgs, { allowFail: true }); // deploy again, this time reading the address back
 }
 const address = findAddress(out);
-if (!address) { console.error(out); process.exit(1); }
+if (!address) { console.error(out || 'Could not read the server address from wrangler.'); process.exit(1); }
 
 const secrets = wrangler(['secret', 'list']);
 if (!secrets.includes('BOT_TOKEN')) {
