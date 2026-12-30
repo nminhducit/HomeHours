@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fetchRelease } from './src/update.js';
 
 process.chdir(import.meta.dirname);
+process.noDeprecation = true; // keep the output clean: hide Node's DEP0190 about spawning with the shell option
 console.log(`HomeHours - set up the server (once, about 10 minutes)
 
 You need three things, all free:
